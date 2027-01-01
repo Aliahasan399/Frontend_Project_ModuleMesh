@@ -1,0 +1,99 @@
+.assistant {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.assistantItem {
+  padding: 12px 14px;
+  border-radius: var(--mm-radius-md);
+  background: var(--mm-surface-2);
+  border: 1px solid var(--mm-border);
+}
+
+.question {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mm-text);
+}
+
+.answer {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--mm-muted);
+  line-height: 1.55;
+}
+
+.evidence {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--mm-faint);
+  line-height: 1.5;
+}
+
+.finding {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: var(--mm-radius-lg);
+  border: 1px solid var(--mm-border);
+  border-left-width: 3px;
+  background: var(--mm-surface);
+}
+
+.finding-error {
+  border-left-color: var(--mm-danger);
+}
+
+.finding-warning {
+  border-left-color: var(--mm-warn);
+}
+
+.finding-info {
+  border-left-color: var(--mm-info);
+}
+
+.findingHead {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.findingTitle {
+  font-size: 15px;
+  font-family: var(--mm-font-display);
+  color: var(--mm-text);
+}
+
+.findingDetail {
+  font-size: 13px;
+  color: var(--mm-muted);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.remediation {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: var(--mm-radius-sm);
+  background: var(--mm-surface-2);
+  border: 1px solid var(--mm-border);
+  font-size: 13px;
+  color: var(--mm-muted);
+  line-height: 1.5;
+}
+
+.remediation svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--mm-accent);
+}
+
+.remediation strong {
+  color: var(--mm-text);
+}

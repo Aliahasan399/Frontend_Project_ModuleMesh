@@ -1,0 +1,135 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 0.9fr);
+  gap: var(--mm-space-4);
+  align-items: start;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.search {
+  position: relative;
+  flex: 1 1 180px;
+  min-width: 160px;
+}
+
+.search svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--mm-faint);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.search input {
+  padding-left: 32px;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--mm-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.toggle input {
+  accent-color: var(--mm-accent);
+}
+
+.canvas {
+  overflow: auto;
+  border: 1px solid var(--mm-border);
+  border-radius: var(--mm-radius-md);
+  background:
+    linear-gradient(var(--mm-border) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, var(--mm-border) 1px, transparent 1px) 0 0 / 28px 28px,
+    var(--mm-bg);
+  background-blend-mode: normal;
+  min-height: 330px;
+}
+
+.canvas svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform var(--mm-duration-base) ease;
+}
+
+.node {
+  cursor: pointer;
+  outline: none;
+}
+
+.node:focus-visible rect {
+  stroke: var(--mm-accent);
+  stroke-width: 2.5;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--mm-muted);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.legendHost {
+  background: var(--mm-accent);
+}
+
+.legendRemote {
+  background: var(--mm-info);
+}
+
+.legendPackage {
+  background: var(--mm-violet);
+}
+
+.legendBus {
+  background: var(--mm-warn);
+}
+
+.detailHead {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.details {
+  font-size: 13px;
+  color: var(--mm-muted);
+  line-height: 1.55;
+  margin: 8px 0 12px;
+}
+
+@media (max-width: 1080px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}

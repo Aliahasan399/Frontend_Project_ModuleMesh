@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "@modulemesh/contracts": ["./packages/contracts/src/index.ts"],
+      "@modulemesh/design-tokens": ["./packages/design-tokens/src/index.ts"],
+      "@modulemesh/event-contracts": ["./packages/event-contracts/src/index.ts"],
+      "@modulemesh/federation-utils": ["./packages/federation-utils/src/index.ts"],
+      "@modulemesh/test-utils": ["./packages/test-utils/src/index.ts"]
+    }
+  },
+  "include": ["tests/**/*.ts", "vitest.config.ts", "playwright.config.ts"]
+}

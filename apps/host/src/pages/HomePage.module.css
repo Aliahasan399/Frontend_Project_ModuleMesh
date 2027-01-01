@@ -1,0 +1,31 @@
+.cardLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mm-accent);
+  white-space: nowrap;
+}
+
+.cardLink:hover {
+  text-decoration: underline;
+}
+
+.dangerText {
+  color: var(--mm-danger);
+}
+
+.version {
+  font-family: var(--mm-font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mm-muted);
+  margin-left: 4px;
+}
+
+.eventType {
+  font-family: var(--mm-font-mono);
+  font-size: 12px;
+  color: var(--mm-text);
+}

@@ -1,0 +1,395 @@
+/* Shared layout primitives for host pages. Page-specific details live in each page's
+   own CSS module; these cover the recurring stat cards, tables and toolbars. */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mm-space-4);
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--mm-space-4);
+}
+
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--mm-space-4);
+}
+
+.grid4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--mm-space-3);
+}
+
+.spanFull {
+  grid-column: 1 / -1;
+}
+
+/* Stat cards --------------------------------------------------------------- */
+
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--mm-space-3);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  background: var(--mm-surface);
+  border: 1px solid var(--mm-border);
+  border-radius: var(--mm-radius-md);
+  min-width: 0;
+  transition: border-color var(--mm-duration-fast) ease, transform var(--mm-duration-fast) ease;
+}
+
+a.stat:hover {
+  border-color: var(--mm-border-strong);
+}
+
+.statLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--mm-faint);
+}
+
+.statValue {
+  font-family: var(--mm-font-display);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--mm-text);
+  margin-top: 2px;
+}
+
+.statValueSmall {
+  font-size: 17px;
+}
+
+.statHint {
+  font-size: 12px;
+  color: var(--mm-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Toolbar ------------------------------------------------------------------ */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--mm-space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--mm-space-4);
+}
+
+.searchBox {
+  position: relative;
+  flex: 1 1 220px;
+  min-width: 180px;
+  max-width: 420px;
+}
+
+.searchBox svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--mm-faint);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px 0 32px;
+  border-radius: var(--mm-radius-sm);
+  border: 1px solid var(--mm-border);
+  background: var(--mm-surface);
+  color: var(--mm-text);
+  font-size: 13px;
+}
+
+.searchInput::placeholder {
+  color: var(--mm-faint);
+}
+
+.searchInput:focus-visible {
+  outline: 2px solid var(--mm-accent);
+  outline-offset: 1px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* Tables ------------------------------------------------------------------- */
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--mm-border);
+  border-radius: var(--mm-radius-md);
+  background: var(--mm-surface);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 640px;
+}
+
+.table caption {
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--mm-muted);
+  border-bottom: 1px solid var(--mm-border);
+}
+
+.table th,
+.table td {
+  padding: 9px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--mm-border);
+  vertical-align: top;
+}
+
+.table thead th {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--mm-faint);
+  background: var(--mm-surface-2);
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table tbody tr:hover td {
+  background: var(--mm-surface-2);
+}
+
+.table td.num,
+.table th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--mm-font-mono);
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.muted {
+  color: var(--mm-muted);
+}
+
+.faint {
+  color: var(--mm-faint);
+  font-size: 12px;
+}
+
+.cellStack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cellTitle {
+  font-weight: 600;
+  color: var(--mm-text);
+}
+
+/* Lists -------------------------------------------------------------------- */
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.listItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--mm-border);
+  font-size: 13px;
+}
+
+.listItem:last-child {
+  border-bottom: none;
+}
+
+.listMain {
+  flex: 1;
+  min-width: 0;
+}
+
+.listTitle {
+  color: var(--mm-text);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.listMeta {
+  font-size: 12px;
+  color: var(--mm-faint);
+  margin-top: 2px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  margin-top: 6px;
+  background: var(--mm-info);
+}
+
+/* Definition rows ---------------------------------------------------------- */
+
+.dl {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+
+.dlRow {
+  display: grid;
+  grid-template-columns: minmax(100px, 160px) minmax(0, 1fr);
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--mm-border);
+  font-size: 13px;
+}
+
+.dlRow:last-child {
+  border-bottom: none;
+}
+
+.dlRow dt {
+  color: var(--mm-faint);
+}
+
+.dlRow dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--mm-text);
+}
+
+/* Progress bars ------------------------------------------------------------ */
+
+.bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--mm-surface-3);
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--mm-accent);
+  transition: width var(--mm-duration-base) ease;
+}
+
+/* Inline code sample in docs ------------------------------------------------ */
+
+.codePanel {
+  background: var(--mm-code-bg);
+  border: 1px solid var(--mm-border);
+  border-radius: var(--mm-radius-md);
+  padding: 12px 14px;
+  font-family: var(--mm-font-mono);
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--mm-text);
+  overflow-x: auto;
+  white-space: pre;
+  margin: 0;
+}
+
+/* Tabs --------------------------------------------------------------------- */
+
+.tabRow {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--mm-border);
+  overflow-x: auto;
+  margin-bottom: var(--mm-space-4);
+}
+
+.tab {
+  padding: 9px 12px;
+  border: none;
+  background: transparent;
+  color: var(--mm-muted);
+  font-size: 13px;
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  color: var(--mm-text);
+}
+
+.tabActive {
+  color: var(--mm-text);
+  border-bottom-color: var(--mm-accent);
+}
+
+@media (max-width: 1100px) {
+  .statGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .grid2,
+  .grid3,
+  .grid4 {
+    grid-template-columns: 1fr;
+  }
+
+  .dlRow {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+@media (max-width: 520px) {
+  .statGrid {
+    grid-template-columns: 1fr;
+  }
+}

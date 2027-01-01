@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.vite/
+.mf/
+__mf__virtual/
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+docs/interview-preparation.md
+.DS_Store
+*.log

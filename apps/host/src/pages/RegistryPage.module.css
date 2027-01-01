@@ -1,0 +1,124 @@
+.envHeading {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mm-muted);
+  margin: 4px 0 10px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: var(--mm-surface);
+  border: 1px solid var(--mm-border);
+  border-radius: var(--mm-radius-lg);
+  min-width: 0;
+}
+
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cardTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cardTitle {
+  font-size: 15px;
+  font-family: var(--mm-font-display);
+}
+
+.cardSub {
+  font-size: 12px;
+  color: var(--mm-faint);
+}
+
+.cardSub code {
+  font-family: var(--mm-font-mono);
+  font-size: 11px;
+  color: var(--mm-muted);
+}
+
+.cardDesc {
+  font-size: 13px;
+  color: var(--mm-muted);
+  line-height: 1.5;
+}
+
+.metaGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  padding: 10px 12px;
+  background: var(--mm-surface-2);
+  border: 1px solid var(--mm-border);
+  border-radius: var(--mm-radius-md);
+  margin: 0;
+  font-size: 12px;
+}
+
+.metaGrid dt {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mm-faint);
+  font-weight: 600;
+}
+
+.metaGrid dd {
+  margin: 2px 0 0;
+  color: var(--mm-text);
+  overflow-wrap: anywhere;
+}
+
+.validOk,
+.validFail {
+  font-size: 12px;
+  padding: 8px 10px;
+  border-radius: var(--mm-radius-sm);
+  line-height: 1.5;
+}
+
+.validOk {
+  background: var(--mm-accent-soft);
+  color: var(--mm-accent);
+}
+
+.validFail {
+  background: var(--mm-danger-soft);
+  color: var(--mm-danger);
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+@media (max-width: 520px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .metaGrid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,99 @@
+/*
+ * ModuleMesh design tokens.
+ *
+ * Only custom properties live here — no selectors other than :root, so importing this
+ * file from a remote can never restyle the host. Dark is the default palette; the
+ * `data-theme="light"` attribute on <html> switches to the light palette. The host
+ * applies the attribute before first paint from the persisted settings.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Typography */
+  --mm-font-display: 'Sora Variable', 'Sora', 'Segoe UI', sans-serif;
+  --mm-font-sans: 'Manrope Variable', 'Manrope', 'Segoe UI', sans-serif;
+  --mm-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', Consolas, monospace;
+
+  /* Surfaces */
+  --mm-bg: #0b0d10;
+  --mm-surface: #111419;
+  --mm-surface-2: #161a20;
+  --mm-surface-3: #1c2129;
+  --mm-border: #252b35;
+  --mm-border-strong: #353d4a;
+  --mm-text: #eef1f5;
+  --mm-muted: #9aa4b2;
+  --mm-faint: #6c7685;
+
+  /* Signal colours */
+  --mm-accent: #7ee3b0;
+  --mm-accent-ink: #062015;
+  --mm-accent-soft: rgba(126, 227, 176, 0.12);
+  --mm-info: #7cb4ff;
+  --mm-info-soft: rgba(124, 180, 255, 0.12);
+  --mm-warn: #f1c06a;
+  --mm-warn-soft: rgba(241, 192, 106, 0.12);
+  --mm-danger: #f0867d;
+  --mm-danger-soft: rgba(240, 134, 125, 0.12);
+  --mm-violet: #b9a2ff;
+  --mm-violet-soft: rgba(185, 162, 255, 0.12);
+
+  /* Code and overlays */
+  --mm-code-bg: #0d1014;
+  --mm-overlay: rgba(4, 6, 9, 0.66);
+  --mm-shadow: 0 18px 50px rgba(0, 0, 0, 0.42);
+  --mm-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.28);
+
+  /* Shape and rhythm */
+  --mm-radius-sm: 5px;
+  --mm-radius-md: 9px;
+  --mm-radius-lg: 14px;
+  --mm-radius-pill: 999px;
+  --mm-space-1: 4px;
+  --mm-space-2: 8px;
+  --mm-space-3: 12px;
+  --mm-space-4: 16px;
+  --mm-space-5: 24px;
+  --mm-space-6: 32px;
+  --mm-duration-fast: 120ms;
+  --mm-duration-base: 200ms;
+
+  /* Layout */
+  --mm-sidebar-width: 232px;
+  --mm-sidebar-collapsed: 68px;
+  --mm-topbar-height: 56px;
+
+  /* Layering. Only these values are used for overlays so remotes cannot escalate z-index. */
+  --mm-z-sticky: 20;
+  --mm-z-popover: 40;
+  --mm-z-modal: 60;
+  --mm-z-toast: 80;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --mm-bg: #f4f5f2;
+  --mm-surface: #ffffff;
+  --mm-surface-2: #f8f9f7;
+  --mm-surface-3: #eef1ed;
+  --mm-border: #dde2db;
+  --mm-border-strong: #c6cec5;
+  --mm-text: #141b1e;
+  --mm-muted: #55616a;
+  --mm-faint: #77828b;
+  --mm-accent: #116b4d;
+  --mm-accent-ink: #ffffff;
+  --mm-accent-soft: rgba(17, 107, 77, 0.1);
+  --mm-info: #1f5fae;
+  --mm-info-soft: rgba(31, 95, 174, 0.1);
+  --mm-warn: #8a5a08;
+  --mm-warn-soft: rgba(138, 90, 8, 0.1);
+  --mm-danger: #b2362d;
+  --mm-danger-soft: rgba(178, 54, 45, 0.09);
+  --mm-violet: #5a3fb8;
+  --mm-violet-soft: rgba(90, 63, 184, 0.1);
+  --mm-code-bg: #eef1ec;
+  --mm-overlay: rgba(20, 27, 30, 0.4);
+  --mm-shadow: 0 18px 50px rgba(20, 30, 28, 0.16);
+  --mm-shadow-sm: 0 4px 14px rgba(20, 30, 28, 0.1);
+}

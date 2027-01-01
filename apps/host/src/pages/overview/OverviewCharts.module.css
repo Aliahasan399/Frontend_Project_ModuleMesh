@@ -1,0 +1,143 @@
+.wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  gap: 20px;
+  align-items: center;
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr) 64px;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+}
+
+.barLabel {
+  color: var(--mm-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--mm-surface-3);
+  overflow: hidden;
+  position: relative;
+}
+
+.fill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width var(--mm-duration-base) ease;
+}
+
+.noBar {
+  font-size: 11px;
+  color: var(--mm-faint);
+  line-height: 10px;
+  padding-left: 4px;
+}
+
+.barValue {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--mm-text);
+  font-size: 12px;
+}
+
+.empty {
+  font-size: 13px;
+  color: var(--mm-muted);
+}
+
+.outcomes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.ring {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.ringInner {
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  background: var(--mm-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+}
+
+.ringValue {
+  font-family: var(--mm-font-display);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.ringLabel {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mm-faint);
+}
+
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--mm-muted);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend strong {
+  color: var(--mm-text);
+  margin-left: auto;
+  padding-left: 8px;
+}
+
+.swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  .wrap {
+    grid-template-columns: 1fr;
+  }
+
+  .outcomes {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 18px;
+  }
+}

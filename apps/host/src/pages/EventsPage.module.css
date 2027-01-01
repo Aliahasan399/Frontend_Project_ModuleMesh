@@ -1,0 +1,66 @@
+.payload {
+  font-family: var(--mm-font-mono);
+  font-size: 11px;
+  color: var(--mm-muted);
+  word-break: break-all;
+}
+
+.replayTag {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: var(--mm-radius-pill);
+  background: var(--mm-info-soft);
+  color: var(--mm-info);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.contractGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+}
+
+.contract {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 10px;
+  background: var(--mm-surface-2);
+  border: 1px solid var(--mm-border);
+  border-radius: var(--mm-radius-sm);
+  font-size: 11px;
+  overflow: hidden;
+}
+
+.contract code {
+  font-family: var(--mm-font-mono);
+  color: var(--mm-accent);
+  font-size: 11px;
+}
+
+.contract span {
+  font-family: var(--mm-font-mono);
+  color: var(--mm-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compose {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 520px) {
+  .row2 {
+    grid-template-columns: 1fr;
+  }
+}

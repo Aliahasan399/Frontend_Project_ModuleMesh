@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <meta
+      name="description"
+      content="ModuleMesh is a micro-frontend control plane: a host shell that loads independent applications through Module Federation and makes their runtime visible."
+    />
+    <title>ModuleMesh — Micro-Frontend Control Plane</title>
+    <script>
+      // Apply the stored theme before first paint so the shell never flashes the wrong palette.
+      try {
+        var saved = JSON.parse(localStorage.getItem('mm:settings:v1') || 'null');
+        var theme = saved && saved.state && saved.state.theme;
+        var resolved = theme === 'light' || theme === 'dark' ? theme : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = resolved;
+      } catch (_) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
