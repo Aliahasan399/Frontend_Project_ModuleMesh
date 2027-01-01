@@ -20,12 +20,6 @@ type Tab = 'overview' | 'releases' | 'workload';
 
 const RANGES: MetricRange[] = ['7d', '30d', '90d'];
 const RANGE_LABEL: Record<MetricRange, string> = { '7d': 'Last 7 days', '30d': 'Last 30 days', '90d': 'Last 90 days' };
-const ENV_COLORS: Record<Environment, string> = {
-  local: 'var(--mm-muted)',
-  staging: 'var(--mm-info)',
-  production: 'var(--mm-violet)',
-};
-
 function formatPercent(value: number): string {
   return `${(value * 100).toFixed(2)}%`;
 }
@@ -42,18 +36,20 @@ function formatDelta(value: number | null, goodWhenNegative: boolean): { text: s
   return { text: `${pct > 0 ? '+' : ''}${pct}% vs previous window`, tone: improved ? 'good' : 'bad' };
 }
 
+function tabFromRoute(routePath: string | undefined): Tab {
+  if (routePath?.includes('/releases')) return 'releases';
+  if (routePath?.includes('/performance')) return 'workload';
+  return 'overview';
+}
+
 export default function InsightsApp({ standalone = false, routePath, onNavigate, publishEvent }: RemoteModuleProps) {
-  const [tab, setTab] = useState<Tab>('overview');
+  const [tabChoice, setTabChoice] = useState<{ route: string | undefined; tab: Tab } | null>(null);
+  const tab: Tab = tabChoice && tabChoice.route === routePath ? tabChoice.tab : tabFromRoute(routePath);
+  const setTab = (next: Tab): void => setTabChoice({ route: routePath, tab: next });
   const [range, setRange] = useState<MetricRange>('30d');
   const [environment, setEnvironment] = useState<Environment | 'all'>('all');
   const [showTable, setShowTable] = useState(false);
   const [releaseFilter, setReleaseFilter] = useState<'all' | 'succeeded' | 'failed'>('all');
-
-  useEffect(() => {
-    if (routePath?.includes('/releases')) setTab('releases');
-    else if (routePath?.includes('/performance')) setTab('workload');
-    else if (routePath?.endsWith('/insights')) setTab('overview');
-  }, [routePath]);
 
   const series = useMemo(() => dailySeries(range, environment), [range, environment]);
   const summary = useMemo(() => summarizeRange(range, environment), [range, environment]);
@@ -103,7 +99,6 @@ export default function InsightsApp({ standalone = false, routePath, onNavigate,
   const buildDelta = formatDelta(summary.deltas.builds, false);
   const loadDelta = formatDelta(summary.deltas.loadMs, true);
   const failureDelta = formatDelta(summary.deltas.failureRate, true);
-  const usageDelta = formatDelta(summary.deltas.usage, false);
 
   return (
     <div className={styles.root} data-standalone={standalone ? 'true' : undefined}>

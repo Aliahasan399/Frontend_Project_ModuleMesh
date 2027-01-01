@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { Environment, Release, RemoteConfig } from '@modulemesh/contracts';
-import { isRecord, readStored, writeStored } from '../lib/storage';
+import { isRecord, writeStored } from '../lib/storage';
 
 const STORAGE_AREA = 'releases';
 const STORAGE_VERSION = 1;
@@ -77,17 +77,6 @@ function previousVersion(version: string): string | null {
   const [major = 1, minor = 0] = parts;
   if (minor <= 0) return null;
   return `${major}.${minor - 1}.0`;
-}
-
-function isReleaseArray(value: unknown): value is Release[] {
-  if (!Array.isArray(value)) return false;
-  return value.every(
-    (item) =>
-      isRecord(item) &&
-      typeof item.id === 'string' &&
-      typeof item.remoteId === 'string' &&
-      typeof item.version === 'string',
-  );
 }
 
 export type RollbackResult =

@@ -29,7 +29,6 @@ import { navigation, navGroups, isNavActive, type NavIcon, type NavItem } from '
 import { useSettingsStore } from './stores/settings';
 import { useRegistryStore } from './stores/registry';
 import { CommandPalette } from './components/CommandPalette';
-import { Button } from './components/ui';
 import styles from './Shell.module.css';
 
 const icons: Record<NavIcon, ComponentType<{ size?: number; 'aria-hidden'?: boolean | 'true' | 'false' }>> = {
@@ -112,10 +111,8 @@ export function Shell() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // Close the mobile drawer on navigation.
-  useEffect(() => {
-    setMobileNavOpen(false);
-  }, [location.pathname]);
+  // The mobile drawer closes itself from its own navigation callbacks, so no effect is
+  // needed on location change.
 
   const current = useMemo(() => findCurrentNav(location.pathname), [location.pathname]);
   const enabled = remotes.filter((remote) => remote.enabled).length;
@@ -229,7 +226,8 @@ export function Shell() {
         </main>
       </div>
 
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      {/* Mounted only while open so each opening starts with fresh query and selection. */}
+      {paletteOpen ? <CommandPalette open onClose={() => setPaletteOpen(false)} /> : null}
       {/* Small route announcer for assistive tech; the 404 page handles unknown paths. */}
       <RouteTitle pathname={location.pathname} onUnknown={() => navigate('', { replace: false })} />
     </div>

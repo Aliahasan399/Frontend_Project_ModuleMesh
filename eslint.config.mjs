@@ -5,7 +5,18 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/node_modules/**', '**/coverage/**', '**/playwright-report/**', '**/test-results/**', '**/.mf/**'] },
+  {
+    ignores: [
+      '**/dist/**',
+      '**/node_modules/**',
+      '**/coverage/**',
+      '**/playwright-report/**',
+      '**/test-results/**',
+      '**/.mf/**',
+      '.verify/**',
+      'docs/**',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -23,7 +34,9 @@ export default tseslint.config(
     },
   },
   {
-    files: ['**/*.config.{ts,js,mjs}', 'scripts/**', 'tests/**'],
-    rules: { 'jsx-a11y/alt-text': 'off' },
+    // Node scripts are plain ESM JavaScript, not TypeScript in a browser context.
+    files: ['scripts/**/*.mjs', '*.config.{js,mjs}', 'playwright.config.ts', 'vitest.config.ts'],
+    languageOptions: { globals: { ...globals.node } },
+    rules: { 'jsx-a11y/alt-text': 'off', 'no-undef': 'off' },
   },
 );

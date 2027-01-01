@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import type { Priority, Task, TaskStatus } from '@modulemesh/contracts';
 import { assignees } from './seed';
 import { PRIORITIES, STATUS_COLUMNS } from './format';
@@ -51,13 +51,11 @@ export function TaskForm({
       : { ...emptyValues, projectId: projects[0]?.id ?? '' },
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    const firstProject = projects[0];
-    if (!values.projectId && firstProject) {
-      setValues((current) => ({ ...current, projectId: firstProject.id }));
-    }
-  }, [projects, values.projectId]);
+  // If the project list changes and the current selection disappears, fall back to the
+  // first project at render time instead of syncing state from an effect.
+  const effectiveProjectId = projects.some((project) => project.id === values.projectId)
+    ? values.projectId
+    : projects[0]?.id ?? '';
 
   const set = <K extends keyof TaskFormValues>(key: K, value: TaskFormValues[K]): void => {
     setValues((current) => ({ ...current, [key]: value }));
@@ -67,12 +65,13 @@ export function TaskForm({
     event.preventDefault();
     const nextErrors: Record<string, string> = {};
     if (values.title.trim().length < 3) nextErrors.title = 'Enter a title of at least 3 characters.';
-    if (!values.projectId) nextErrors.projectId = 'Choose a project.';
+    if (!effectiveProjectId) nextErrors.projectId = 'Choose a project.';
     if (!values.dueDate) nextErrors.dueDate = 'Pick a due date.';
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
     onSubmit({
       ...values,
+      projectId: effectiveProjectId,
       title: values.title.trim(),
       description: values.description.trim(),
       dueDate: values.dueDate,
@@ -92,7 +91,6 @@ export function TaskForm({
           onChange={(event) => set('title', event.target.value)}
           aria-invalid={Boolean(errors.title)}
           aria-describedby={errors.title ? 'ws-task-title-error' : undefined}
-          autoFocus
         />
         {errors.title ? (
           <p className={styles.error} id="ws-task-title-error" role="alert">
@@ -120,7 +118,7 @@ export function TaskForm({
         <select
           id="ws-task-project"
           className={styles.formSelect}
-          value={values.projectId}
+          value={effectiveProjectId}
           onChange={(event) => set('projectId', event.target.value)}
         >
           {projects.map((project) => (

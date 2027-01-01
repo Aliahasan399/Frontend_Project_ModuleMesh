@@ -13,3 +13,5 @@ test-results/
 docs/interview-preparation.md
 .DS_Store
 *.log
+.verify/
+

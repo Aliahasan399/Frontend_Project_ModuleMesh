@@ -83,18 +83,12 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     );
   }, [actions, query]);
 
+  // The palette is mounted only while open (see Shell), so the query starts empty and
+  // the input simply receives focus once after its first paint.
   useEffect(() => {
-    if (!open) return;
-    setQuery('');
-    setActiveIndex(0);
-    // Focus after the dialog paints.
     const id = window.setTimeout(() => inputRef.current?.focus(), 0);
     return () => window.clearTimeout(id);
-  }, [open]);
-
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [query]);
+  }, []);
 
   const grouped = useMemo(() => {
     const map = new Map<string, PaletteAction[]>();
@@ -129,7 +123,10 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             className={styles.input}
             placeholder="Search pages, applications and actions…"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActiveIndex(0);
+            }}
             onKeyDown={(event) => {
               if (event.key === 'Escape') {
                 event.preventDefault();

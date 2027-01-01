@@ -11,9 +11,6 @@ import { formatDateTime } from '../lib/format';
 import shared from './pages.module.css';
 import styles from './ReleasesPage.module.css';
 
-const ENVIRONMENTS: Environment[] = ['local', 'staging', 'production'];
-
-
 export default function ReleasesPage() {
   const remotes = useRegistryStore((state) => state.remotes);
   const updateRemote = useRegistryStore((state) => state.updateRemote);

@@ -31,9 +31,22 @@ function publish(publishEvent: RemoteModuleProps['publishEvent'], type: string, 
   publishEvent?.({ type, payload, destination: 'all' });
 }
 
+function tabFromRoute(routePath: string | undefined): Tab {
+  return routePath?.includes('/runbooks') ? 'runbooks' : 'incidents';
+}
+
+function incidentFromRoute(routePath: string | undefined): string | null {
+  const match = routePath ? /\/incidents\/(INC-\d+)/i.exec(routePath) : null;
+  return match?.[1]?.toUpperCase() ?? null;
+}
+
 export default function IncidentDeskApp({ standalone = false, routePath, onNavigate, publishEvent }: RemoteModuleProps) {
-  const [tab, setTab] = useState<Tab>('incidents');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [tabChoice, setTabChoice] = useState<{ route: string | undefined; tab: Tab } | null>(null);
+  const tab: Tab = tabChoice && tabChoice.route === routePath ? tabChoice.tab : tabFromRoute(routePath);
+  const setTab = (next: Tab): void => setTabChoice({ route: routePath, tab: next });
+  const [selectedChoice, setSelectedChoice] = useState<{ route: string | undefined; id: string | null } | null>(null);
+  const selectedId = selectedChoice && selectedChoice.route === routePath ? selectedChoice.id : incidentFromRoute(routePath);
+  const setSelectedId = (id: string | null): void => setSelectedChoice({ route: routePath, id });
   const [query, setQuery] = useState('');
   const [severityFilter, setSeverityFilter] = useState<SeverityFilter>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
@@ -66,13 +79,6 @@ export default function IncidentDeskApp({ standalone = false, routePath, onNavig
     if (!filtered.some((incident) => incident.id === selectedId)) return filtered[0] ?? null;
     return filtered.find((incident) => incident.id === selectedId) ?? filtered[0] ?? null;
   }, [filtered, selectedId]);
-
-  // Support direct links like /incidents/INC-2042 from the host route.
-  useEffect(() => {
-    const match = routePath ? /\/incidents\/(INC-\d+)/i.exec(routePath) : null;
-    if (match?.[1]) setSelectedId(match[1].toUpperCase());
-    else if (routePath?.includes('/runbooks')) setTab('runbooks');
-  }, [routePath]);
 
   const stats = useMemo(() => {
     const open = incidents.filter((incident) => incident.status !== 'resolved').length;
@@ -264,36 +270,36 @@ export default function IncidentDeskApp({ standalone = false, routePath, onNavig
           </div>
 
           <div className={styles.layout}>
-            <div className={styles.list} role="list" aria-label="Incidents">
+            <ul className={styles.list} aria-label="Incidents" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
               {filtered.length === 0 ? (
-                <p className={styles.empty}>No incidents match the current filters.</p>
+                <li><p className={styles.empty}>No incidents match the current filters.</p></li>
               ) : (
                 filtered.map((incident) => (
-                  <button
-                    key={incident.id}
-                    type="button"
-                    role="listitem"
-                    className={`${styles.item} ${selected?.id === incident.id ? styles.itemActive : ''}`.trim()}
-                    onClick={() => setSelectedId(incident.id)}
-                    aria-pressed={selected?.id === incident.id}
-                  >
-                    <span className={styles.itemTop}>
-                      <span className={styles.id}>{incident.id}</span>
-                      <span className={`${styles.badge} ${styles[`sev${incident.severity[0]!.toUpperCase()}${incident.severity.slice(1)}`]}`}>{incident.severity}</span>
-                      <span className={`${styles.badge} ${styles[`st${incident.status[0]!.toUpperCase()}${incident.status.slice(1)}`]}`}>{STATUS_LABEL[incident.status]}</span>
-                      <span className={styles.id} style={{ marginLeft: 'auto' }}>{incident.environment}</span>
-                    </span>
-                    <span className={styles.itemTitle}>{incident.title}</span>
-                    <span className={styles.itemSummary}>{incident.summary}</span>
-                    <span className={styles.itemMeta}>
-                      <span>{incident.service}</span>
-                      <span>Assignee: {incident.assignee}</span>
-                      <span>Updated {formatWhen(incident.updatedAt)}</span>
-                    </span>
-                  </button>
+                  <li key={incident.id}>
+                    <button
+                      type="button"
+                      className={`${styles.item} ${selected?.id === incident.id ? styles.itemActive : ''}`.trim()}
+                      onClick={() => setSelectedId(incident.id)}
+                      aria-pressed={selected?.id === incident.id}
+                    >
+                      <span className={styles.itemTop}>
+                        <span className={styles.id}>{incident.id}</span>
+                        <span className={`${styles.badge} ${styles[`sev${incident.severity[0]!.toUpperCase()}${incident.severity.slice(1)}`]}`}>{incident.severity}</span>
+                        <span className={`${styles.badge} ${styles[`st${incident.status[0]!.toUpperCase()}${incident.status.slice(1)}`]}`}>{STATUS_LABEL[incident.status]}</span>
+                        <span className={styles.id} style={{ marginLeft: 'auto' }}>{incident.environment}</span>
+                      </span>
+                      <span className={styles.itemTitle}>{incident.title}</span>
+                      <span className={styles.itemSummary}>{incident.summary}</span>
+                      <span className={styles.itemMeta}>
+                        <span>{incident.service}</span>
+                        <span>Assignee: {incident.assignee}</span>
+                        <span>Updated {formatWhen(incident.updatedAt)}</span>
+                      </span>
+                    </button>
+                  </li>
                 ))
               )}
-            </div>
+            </ul>
 
             {selected ? (
               <IncidentDetail
@@ -575,7 +581,7 @@ function CreateIncidentModal({ onClose, onCreate }: { onClose: () => void; onCre
         <div className={styles.form}>
           <div className={`${styles.field} ${styles.formFull}`}>
             <label className={styles.label} htmlFor="inc-title">Title</label>
-            <input id="inc-title" className={styles.inputPlain} style={{ paddingLeft: 10 }} value={title} onChange={(event) => setTitle(event.target.value)} autoFocus />
+            <input id="inc-title" className={styles.inputPlain} style={{ paddingLeft: 10 }} value={title} onChange={(event) => setTitle(event.target.value)} />
             {errors.title ? <p className={styles.error} role="alert">{errors.title}</p> : null}
           </div>
           <div className={`${styles.field} ${styles.formFull}`}>

@@ -8,8 +8,6 @@ import { toast } from '../stores/toast';
 import shared from './pages.module.css';
 import styles from './IsolationPage.module.css';
 
-const NAMESPACE_KEYS = ['mm:settings:v1', 'mm:registry:v1', 'mm:events:v1', 'mm:releases:v1', 'mm:workspace:data:v1', 'mm:incidents:data:v1'];
-
 type DemoState = { count: number; text: string };
 
 const STORE_KEYS = {

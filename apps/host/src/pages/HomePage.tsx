@@ -65,7 +65,6 @@ export default function HomePage() {
     [remotes],
   );
 
-  const registered = remotes.filter((remote) => (snapshots[remote.id]?.status ?? 'not-registered') !== 'not-registered');
   const loadedCount = remotes.filter((remote) => snapshots[remote.id]?.status === 'loaded').length;
   const failedCount = remotes.filter((remote) => snapshots[remote.id]?.status === 'failed').length;
   const enabledRemotes = remotes.filter((remote) => remote.enabled);

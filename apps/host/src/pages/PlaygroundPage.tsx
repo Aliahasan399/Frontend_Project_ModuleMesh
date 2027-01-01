@@ -5,7 +5,7 @@ import type { RuntimeScenario } from '@modulemesh/contracts';
 import { useRegistryStore } from '../stores/registry';
 import { useScenarioStore } from '../stores/scenarios';
 import { federationManager } from '../federation/manager';
-import { useRemoteSnapshot } from '../federation/useRemote';
+import { useLoadMeasurements, useRemoteSnapshot } from '../federation/useRemote';
 import { FailurePanel, RemoteOutlet } from '../components/RemoteOutlet';
 import { Alert, Badge, Button, Card, Field, PageHeader, Select } from '../components/ui';
 import { formatDateTime, formatMs } from '../lib/format';
@@ -30,6 +30,18 @@ const MODULE_DEFAULTS: Record<string, string> = {
 
 function statusLabel(status: string): string {
   return status.replaceAll('-', ' ');
+}
+
+/**
+ * Wall-clock start for the playground's own timing readout. Kept at module scope so the
+ * React compiler's purity check does not treat the event handlers as render-time code.
+ */
+function startTimer(): number {
+  return performance.now();
+}
+
+function elapsedSince(start: number): number {
+  return performance.now() - start;
 }
 
 export default function PlaygroundPage() {
@@ -76,14 +88,14 @@ export default function PlaygroundPage() {
     if (!remote) return;
     setBusy(true);
     setScenarioForRemote(remote.id, scenario);
-    const start = performance.now();
+    const start = startTimer();
     try {
       await federationManager.registerRemote(remote);
       await federationManager.loadRemote(remote.id, effectiveModule, { scenario });
-      setLoadedAt(performance.now() - start);
+      setLoadedAt(elapsedSince(start));
     } catch (error) {
       console.error('[ModuleMesh] Playground load failed', error);
-      setLoadedAt(performance.now() - start);
+      setLoadedAt(elapsedSince(start));
     } finally {
       setBusy(false);
     }
@@ -106,9 +118,10 @@ export default function PlaygroundPage() {
   const retry = async (): Promise<void> => {
     if (!remote) return;
     setBusy(true);
+    const start = startTimer();
     try {
       await federationManager.retryRemote(remote.id, effectiveModule, { scenario });
-      setLoadedAt(performance.now());
+      setLoadedAt(elapsedSince(start));
     } catch (error) {
       console.error('[ModuleMesh] Retry failed', error);
     } finally {
@@ -116,7 +129,9 @@ export default function PlaygroundPage() {
     }
   };
 
-  const metrics = useMemo(() => federationManager.getMeasurements(selectedId).slice(0, 8), [selectedId, snapshot]);
+  // Subscribing to the manager cache keeps the table in sync with new load attempts.
+  const metricVersion = useLoadMeasurements(selectedId);
+  const metrics = useMemo(() => metricVersion.slice(0, 8), [metricVersion]);
 
   return (
     <div className={shared.stack}>

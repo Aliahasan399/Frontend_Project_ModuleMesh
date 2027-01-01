@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { AlertTriangle, Play, Radio, RotateCcw, Search, Trash2 } from 'lucide-react';
+import { AlertTriangle, Play, Radio, Search, Trash2 } from 'lucide-react';
 import { eventSchemas, type EventType, type EventSource, type EventDestination } from '@modulemesh/event-contracts';
 import { useEventStore } from '../stores/events';
 import { useRegistryStore } from '../stores/registry';

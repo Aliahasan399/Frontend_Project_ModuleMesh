@@ -4,7 +4,7 @@ import type { Priority, RemoteModuleProps, Task, TaskStatus } from '@modulemesh/
 import { useWorkspaceStore, type TaskDraft } from './store';
 import { TaskBoard, PriorityChip, DueBadge } from './TaskBoard';
 import { TaskForm, type TaskFormValues } from './TaskForm';
-import { STATUS_LABELS, formatDateTime, isOverdue } from './format';
+import { STATUS_LABELS, isOverdue } from './format';
 import { assignees } from './seed';
 import styles from './styles.module.css';
 
@@ -21,8 +21,21 @@ function publish(publishEvent: RemoteModuleProps['publishEvent'], type: string, 
  * renders standalone: the standalone entry passes `standalone` and no host callbacks,
  * and everything still works because state and persistence live inside this remote.
  */
+function tabFromRoute(routePath: string | undefined): ViewTab {
+  if (routePath?.includes('/projects')) return 'projects';
+  if (routePath?.includes('/pulse')) return 'pulse';
+  return 'board';
+}
+
 export default function WorkspaceApp({ standalone = false, routePath, onNavigate, publishEvent }: RemoteModuleProps) {
-  const [tab, setTab] = useState<ViewTab>('board');
+  // The active tab is derived from the host URL rather than synced in an effect. A local
+  // choice (clicking a tab) only applies while the URL stays the same.
+  const [tabChoice, setTabChoice] = useState<{ route: string | undefined; tab: ViewTab } | null>(null);
+  const tab: ViewTab = tabChoice && tabChoice.route === routePath ? tabChoice.tab : tabFromRoute(routePath);
+  const setTab = (next: ViewTab): void => setTabChoice({ route: routePath, tab: next });
+  // A single "today" captured per mount keeps the render pure; overdue/upcoming are
+  // calculated against it instead of calling Date.now() during render.
+  const [today] = useState(() => new Date());
   const [query, setQuery] = useState('');
   const [projectFilter, setProjectFilter] = useState('all');
   const [assigneeFilter, setAssigneeFilter] = useState('all');
@@ -42,13 +55,6 @@ export default function WorkspaceApp({ standalone = false, routePath, onNavigate
   const deleteTask = useWorkspaceStore((state) => state.deleteTask);
   const reset = useWorkspaceStore((state) => state.reset);
 
-  // Focus a view when the host URL changes (e.g. /workspace/projects, /workspace/pulse).
-  useEffect(() => {
-    if (routePath?.includes('/projects')) setTab('projects');
-    else if (routePath?.includes('/pulse')) setTab('pulse');
-    else if (routePath?.endsWith('/workspace') || routePath === '/workspace') setTab('board');
-  }, [routePath]);
-
   const openTasks = useMemo(() => tasks.filter((task) => !task.archived), [tasks]);
   const visibleTasks = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -66,14 +72,14 @@ export default function WorkspaceApp({ standalone = false, routePath, onNavigate
   const stats = useMemo(() => {
     const done = openTasks.filter((task) => task.status === 'done').length;
     const inProgress = openTasks.filter((task) => task.status === 'in-progress').length;
-    const overdue = openTasks.filter((task) => isOverdue(task.dueDate, task.status)).length;
+    const overdue = openTasks.filter((task) => isOverdue(task.dueDate, task.status, today)).length;
     const upcoming = openTasks.filter((task) => {
       if (task.status === 'done') return false;
-      const days = Math.round((new Date(`${task.dueDate}T00:00:00`).getTime() - Date.now()) / 86_400_000);
+      const days = Math.round((new Date(`${task.dueDate}T00:00:00`).getTime() - today.getTime()) / 86_400_000);
       return days >= 0 && days <= 7;
     }).length;
     return { done, inProgress, overdue, upcoming, total: openTasks.length };
-  }, [openTasks]);
+  }, [openTasks, today]);
 
   const workload = useMemo(() => {
     return assignees
@@ -93,27 +99,26 @@ export default function WorkspaceApp({ standalone = false, routePath, onNavigate
     return projects.map((project) => {
       const projectTasks = openTasks.filter((task) => task.projectId === project.id);
       const done = projectTasks.filter((task) => task.status === 'done').length;
-      const overdue = projectTasks.filter((task) => isOverdue(task.dueDate, task.status)).length;
+      const overdue = projectTasks.filter((task) => isOverdue(task.dueDate, task.status, today)).length;
       const critical = projectTasks.filter((task) => task.priority === 'critical' && task.status !== 'done').length;
       const completion = projectTasks.length === 0 ? 0 : Math.round((done / projectTasks.length) * 100);
       const level: 'good' | 'watch' | 'risk' = overdue > 1 || critical > 0 ? 'risk' : overdue === 1 ? 'watch' : 'good';
       return { project, total: projectTasks.length, done, overdue, critical, completion, level };
     });
-  }, [projects, openTasks]);
+  }, [projects, openTasks, today]);
 
-  const deadlines = useMemo(
-    () =>
-      openTasks
-        .filter((task) => task.status !== 'done')
-        .map((task) => ({
-          task,
-          days: Math.round((new Date(`${task.dueDate}T00:00:00`).getTime() - new Date().setHours(0, 0, 0, 0)) / 86_400_000),
-        }))
-        .filter((item) => item.days <= 7)
-        .sort((a, b) => a.days - b.days)
-        .slice(0, 5),
-    [openTasks],
-  );
+  const deadlines = useMemo(() => {
+    const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+    return openTasks
+      .filter((task) => task.status !== 'done')
+      .map((task) => ({
+        task,
+        days: Math.round((new Date(`${task.dueDate}T00:00:00`).getTime() - todayStart) / 86_400_000),
+      }))
+      .filter((item) => item.days <= 7)
+      .sort((a, b) => a.days - b.days)
+      .slice(0, 5);
+  }, [openTasks, today]);
 
   // Publish a small, intentionally shared summary whenever the board totals change.
   const summaryActive = stats.total - stats.done;

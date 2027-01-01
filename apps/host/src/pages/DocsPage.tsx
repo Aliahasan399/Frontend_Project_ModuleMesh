@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { BookOpen, Code2, ShieldAlert } from 'lucide-react';
-import { Card, PageHeader, Select } from '../components/ui';
+import { PageHeader, Select } from '../components/ui';
 import shared from './pages.module.css';
 import styles from './DocsPage.module.css';
 
