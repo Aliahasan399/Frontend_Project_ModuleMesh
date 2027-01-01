@@ -2,11 +2,15 @@ import { useSyncExternalStore } from 'react';
 import type { RemoteSnapshot } from '@modulemesh/contracts';
 import { federationManager } from './manager';
 
+// Stable identities: useSyncExternalStore compares snapshots with Object.is, so any
+// fallback returned from getServerSnapshot must be created once, not on every call.
 const NOT_REGISTERED: RemoteSnapshot = { status: 'not-registered', generation: 0 };
+const NO_SNAPSHOTS: Record<string, RemoteSnapshot> = {};
+const NO_MEASUREMENTS: never[] = [];
 
 /**
- * Subscribe to one remote's runtime snapshot. `getSnapshot` returns the manager's own
- * immutable snapshot object, so React's referential equality check is stable.
+ * Subscribe to one remote's runtime snapshot. The manager returns the same object
+ * until that remote's state actually changes.
  */
 export function useRemoteSnapshot(remoteId: string): RemoteSnapshot {
   return useSyncExternalStore(
@@ -21,15 +25,15 @@ export function useAllRemoteSnapshots(): Record<string, RemoteSnapshot> {
   return useSyncExternalStore(
     federationManager.subscribe,
     () => federationManager.getAllSnapshots(),
-    () => ({}),
+    () => NO_SNAPSHOTS,
   );
 }
 
-/** Load measurements change with snapshots; recompute on every notification. */
+/** Load measurements change with snapshots; the manager caches them until invalidation. */
 export function useLoadMeasurements(remoteId?: string) {
   return useSyncExternalStore(
     federationManager.subscribe,
     () => federationManager.getMeasurements(remoteId),
-    () => [],
+    () => NO_MEASUREMENTS,
   );
 }

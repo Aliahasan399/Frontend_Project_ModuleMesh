@@ -184,11 +184,23 @@ export class ModuleFederationManager implements FederationManager {
   };
 
   private emit(): void {
+    // Any change invalidates the aggregate views handed to `useSyncExternalStore`.
+    this.recordsCache = null;
+    this.measurementsCache.clear();
     for (const listener of this.listeners) listener();
   }
 
+  /**
+   * `useSyncExternalStore` calls getSnapshot on every render and compares with Object.is.
+   * Returning a freshly built object each time would make React think the store changed on
+   * every render and loop forever, so snapshots are cached until `emit()` invalidates them.
+   */
+  private recordsCache: Record<string, RemoteSnapshot> | null = null;
+  private readonly measurementsCache = new Map<string, LoadMeasurement[]>();
+  private readonly notRegistered: RemoteSnapshot = { status: 'not-registered', generation: 0 };
+
   private snapshotOf(id: string): RemoteSnapshot {
-    return this.snapshots.get(id) ?? { status: 'not-registered', generation: 0 };
+    return this.snapshots.get(id) ?? this.notRegistered;
   }
 
   private writeSnapshot(id: string, next: RemoteSnapshot): void {
@@ -201,13 +213,19 @@ export class ModuleFederationManager implements FederationManager {
   }
 
   getAllSnapshots(): Record<string, RemoteSnapshot> {
-    return Object.fromEntries(this.snapshots);
+    if (!this.recordsCache) this.recordsCache = Object.fromEntries(this.snapshots);
+    return this.recordsCache;
   }
 
   getMeasurements(remoteId?: string): LoadMeasurement[] {
-    return remoteId
+    const key = remoteId ?? '*';
+    const cached = this.measurementsCache.get(key);
+    if (cached) return cached;
+    const next = remoteId
       ? this.measurements.filter((item) => item.remoteId === remoteId)
       : [...this.measurements];
+    this.measurementsCache.set(key, next);
+    return next;
   }
 
   // ---------------------------------------------------------------------------
