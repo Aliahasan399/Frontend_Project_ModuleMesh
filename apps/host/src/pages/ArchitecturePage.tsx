@@ -100,7 +100,7 @@ export default function ArchitecturePage() {
               <label className={styles.toggle}><input type="checkbox" checked={showPackages} onChange={(event) => setShowPackages(event.target.checked)} /> Packages</label>
               <label className={styles.toggle}><input type="checkbox" checked={showEvents} onChange={(event) => setShowEvents(event.target.checked)} /> Events</label>
             </div>
-            <div className={styles.canvas} tabIndex={0} aria-label="Architecture diagram. Use tab to focus nodes.">
+            <div className={styles.canvas} aria-label="Architecture diagram. Use tab to focus nodes.">
               <svg viewBox="0 0 850 470" role="img" aria-label="ModuleMesh host and remote application architecture" style={{ transform: `scale(${scale})`, transformOrigin: 'center', minWidth: 650 }}>
                 <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="var(--mm-border-strong)" /></marker></defs>
                 {remoteNodes.map((node) => <line key={`edge-${node.id}`} x1={node.x + 58} y1={node.y + 48} x2={398} y2={220} stroke="var(--mm-info)" strokeOpacity="0.55" strokeWidth="1.5" markerEnd="url(#arrow)" />)}

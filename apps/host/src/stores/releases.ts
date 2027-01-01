@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { Environment, Release, RemoteConfig } from '@modulemesh/contracts';
-import { isRecord, writeStored } from '../lib/storage';
+import { writeStored } from '../lib/storage';
 
 const STORAGE_AREA = 'releases';
 const STORAGE_VERSION = 1;

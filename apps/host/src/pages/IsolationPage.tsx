@@ -52,7 +52,13 @@ export default function IsolationPage() {
     writeDemo(STORE_KEYS[app], next);
   };
 
+  // Recompute whenever any lab state or settings changes; the dependency list is exactly
+  // the slice of state that can write new keys.
   const storageKeys = useMemo(() => {
+    void settings.theme;
+    void events.length;
+    void remotes.length;
+    void states;
     const keys: string[] = [];
     try {
       for (let i = 0; i < localStorage.length; i += 1) {

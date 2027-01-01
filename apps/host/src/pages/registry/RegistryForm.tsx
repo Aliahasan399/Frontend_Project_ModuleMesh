@@ -82,7 +82,7 @@ export function RegistryForm({
 
       <div className={styles.row2}>
         <Field label="Registry id" hint="Lowercase letters, numbers and hyphens. Stable local key." error={errors.id} required>
-          <Input value={form.id} onChange={(event) => set('id', event.target.value)} placeholder="workspace" autoFocus={isNew} />
+          <Input value={form.id} onChange={(event) => set('id', event.target.value)} placeholder="workspace" />
         </Field>
         <Field label="Federation name" hint="Must match `name` in the remote's federation config." error={errors.name} required>
           <Input value={form.name} onChange={(event) => set('name', event.target.value)} placeholder="remote_workspace" />

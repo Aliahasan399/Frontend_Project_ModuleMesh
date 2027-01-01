@@ -283,15 +283,24 @@ export function Modal({
     return () => dialog.removeEventListener('cancel', handleCancel);
   }, [onClose]);
 
+  // A native dialog handles its own backdrop: clicks on the dialog element itself are
+  // outside the content, so they close it. Listen there instead of using JSX handlers,
+  // which avoids putting mouse listeners on a non-interactive element.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const handleClick = (event: MouseEvent): void => {
+      if (event.target === dialog) onClose();
+    };
+    dialog.addEventListener('click', handleClick);
+    return () => dialog.removeEventListener('click', handleClick);
+  }, [onClose]);
+
   return (
     <dialog
       ref={dialogRef}
       className={[styles.dialog, styles[`dialog-${size}`]].join(' ')}
       aria-labelledby={titleId}
-      onClick={(event) => {
-        // Clicks on the backdrop target the dialog element itself.
-        if (event.target === dialogRef.current) onClose();
-      }}
     >
       {open ? (
         <div className={styles['dialog-inner']}>
