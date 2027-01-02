@@ -214,9 +214,11 @@ global state. Concretely:
   does not build, publish, deploy, or roll back anything on a server.
 - **Insights data is synthetic.** Engineering Insights uses a deterministic generated dataset,
   clearly labelled, not real telemetry.
-- **Dependency audit.** `pnpm audit --audit-level high` currently reports transitive `ws` advisories
-  pulled in by the `@module-federation` build-time toolchain (not the runtime). CI reports them as an
-  informational, non-blocking step; they are tracked upstream. See `docs/architecture.md`.
+- **Dependency audit.** `pnpm audit --audit-level high` used to report transitive `ws` advisories
+  pulled in by the `@module-federation` build-time toolchain (not the runtime). No upstream release
+  had picked up the patched `ws` yet, so the workspace pins `ws@8.23.4` via an `overrides` entry in
+  `pnpm-workspace.yaml` — a patch-level security fix whose only consumer is that build-time
+  toolchain. The CI audit step stays informational. See `docs/architecture.md`.
 
 ---
 
