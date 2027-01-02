@@ -138,7 +138,14 @@ export function Shell() {
 
       <aside className={styles.sidebar} aria-label="Sidebar">
         <div className={styles.brandRow}>
-          <Link to="/" className={styles.brand} aria-label="ModuleMesh home">
+          {/* When expanded the visible wordmark is the accessible name (satisfies
+              label-in-name); when collapsed only the aria-hidden mark shows, so an
+              explicit label supplies the name. */}
+          <Link
+            to="/"
+            className={styles.brand}
+            aria-label={collapsed ? 'ModuleMesh home' : undefined}
+          >
             <span className={styles.brandMark} aria-hidden="true">
               <span />
               <span />
