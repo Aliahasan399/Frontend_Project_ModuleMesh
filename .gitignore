@@ -10,7 +10,6 @@ test-results/
 .env
 .env.*
 !.env.example
-docs/interview-preparation.md
 .DS_Store
 *.log
 .verify/

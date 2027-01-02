@@ -16,6 +16,7 @@
     "dev:all": "pnpm -r build && pnpm --filter @modulemesh/host --filter @modulemesh/remote-workspace --filter @modulemesh/remote-incidents --filter @modulemesh/remote-insights --parallel dev",
     "build": "pnpm -r build",
     "preview": "node scripts/preview.mjs",
+    "screenshots": "node scripts/capture-screenshots.mjs",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "format": "prettier --write .",
