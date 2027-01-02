@@ -31,10 +31,7 @@ export function OverviewCharts({
     return map;
   }, [measurements]);
 
-  const maxDuration = Math.max(
-    1,
-    ...[...latestByRemote.values()].map((item) => item.durationMs),
-  );
+  const maxDuration = Math.max(1, ...[...latestByRemote.values()].map((item) => item.durationMs));
 
   const outcomes = useMemo(() => {
     const counts = { loaded: 0, failed: 0, cancelled: 0 };
@@ -47,14 +44,20 @@ export function OverviewCharts({
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.bars} role="img" aria-label="Most recent load duration per remote application in milliseconds">
+      <div
+        className={styles.bars}
+        role="img"
+        aria-label="Most recent load duration per remote application in milliseconds"
+      >
         {remotes.length === 0 ? (
           <p className={styles.empty}>Register a remote to see load durations.</p>
         ) : (
           remotes.map((remote) => {
             const measurement = latestByRemote.get(remote.id);
             const status = snapshots[remote.id]?.status ?? 'not-registered';
-            const width = measurement ? Math.max(4, (measurement.durationMs / maxDuration) * 100) : 0;
+            const width = measurement
+              ? Math.max(4, (measurement.durationMs / maxDuration) * 100)
+              : 0;
             return (
               <div key={remote.id} className={styles.barRow}>
                 <span className={styles.barLabel} title={remote.displayName}>
@@ -67,7 +70,9 @@ export function OverviewCharts({
                       style={{ width: `${width}%`, background: OUTCOME_COLOR[measurement.outcome] }}
                     />
                   ) : (
-                    <span className={styles.noBar}>{status === 'loaded' ? 'loaded, no timing yet' : 'not loaded yet'}</span>
+                    <span className={styles.noBar}>
+                      {status === 'loaded' ? 'loaded, no timing yet' : 'not loaded yet'}
+                    </span>
                   )}
                 </div>
                 <span className={styles.barValue}>
@@ -95,15 +100,27 @@ export function OverviewCharts({
         </div>
         <ul className={styles.legend}>
           <li>
-            <span className={styles.swatch} style={{ background: OUTCOME_COLOR.loaded }} aria-hidden="true" />
+            <span
+              className={styles.swatch}
+              style={{ background: OUTCOME_COLOR.loaded }}
+              aria-hidden="true"
+            />
             Loaded <strong>{outcomes.loaded}</strong>
           </li>
           <li>
-            <span className={styles.swatch} style={{ background: OUTCOME_COLOR.failed }} aria-hidden="true" />
+            <span
+              className={styles.swatch}
+              style={{ background: OUTCOME_COLOR.failed }}
+              aria-hidden="true"
+            />
             Failed <strong>{outcomes.failed}</strong>
           </li>
           <li>
-            <span className={styles.swatch} style={{ background: OUTCOME_COLOR.cancelled }} aria-hidden="true" />
+            <span
+              className={styles.swatch}
+              style={{ background: OUTCOME_COLOR.cancelled }}
+              aria-hidden="true"
+            />
             Cancelled <strong>{outcomes.cancelled}</strong>
           </li>
         </ul>

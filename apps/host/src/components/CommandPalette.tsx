@@ -44,7 +44,16 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               group: 'Applications',
               label: `Open ${remote.displayName}`,
               hint: remote.description,
-              run: () => navigate(remote.id === 'workspace' ? '/workspace' : remote.id === 'incidents' ? '/incidents' : remote.id === 'insights' ? '/insights' : '/playground'),
+              run: () =>
+                navigate(
+                  remote.id === 'workspace'
+                    ? '/workspace'
+                    : remote.id === 'incidents'
+                      ? '/incidents'
+                      : remote.id === 'insights'
+                        ? '/insights'
+                        : '/playground',
+                ),
             },
           ]
         : [],
@@ -145,12 +154,19 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             }}
             aria-label="Command palette search"
             aria-controls="command-palette-results"
-            aria-activedescendant={results[activeIndex] ? `palette-${results[activeIndex].id}` : undefined}
+            aria-activedescendant={
+              results[activeIndex] ? `palette-${results[activeIndex].id}` : undefined
+            }
           />
           <kbd className={styles.kbd}>Esc</kbd>
         </div>
 
-        <div className={styles.results} id="command-palette-results" role="listbox" aria-label="Results">
+        <div
+          className={styles.results}
+          id="command-palette-results"
+          role="listbox"
+          aria-label="Results"
+        >
           {grouped.length === 0 ? (
             <p className={styles.noResults}>No pages, applications or actions match “{query}”.</p>
           ) : (
@@ -174,7 +190,9 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                     >
                       <span className={styles.itemLabel}>{action.label}</span>
                       {action.hint ? <span className={styles.itemHint}>{action.hint}</span> : null}
-                      {index === activeIndex ? <CornerDownLeft size={13} className={styles.enter} aria-hidden="true" /> : null}
+                      {index === activeIndex ? (
+                        <CornerDownLeft size={13} className={styles.enter} aria-hidden="true" />
+                      ) : null}
                     </button>
                   );
                 })}
@@ -184,11 +202,21 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
         </div>
 
         <footer className={styles.footer}>
-          <span><kbd className={styles.kbd}>↑</kbd> <kbd className={styles.kbd}>↓</kbd> move</span>
-          <span><kbd className={styles.kbd}>Enter</kbd> open</span>
-          <span><SunMoon size={12} aria-hidden="true" /> theme</span>
-          <span><PanelLeftClose size={12} aria-hidden="true" /> sidebar</span>
-          <span><RotateCcw size={12} aria-hidden="true" /> reset in Settings</span>
+          <span>
+            <kbd className={styles.kbd}>↑</kbd> <kbd className={styles.kbd}>↓</kbd> move
+          </span>
+          <span>
+            <kbd className={styles.kbd}>Enter</kbd> open
+          </span>
+          <span>
+            <SunMoon size={12} aria-hidden="true" /> theme
+          </span>
+          <span>
+            <PanelLeftClose size={12} aria-hidden="true" /> sidebar
+          </span>
+          <span>
+            <RotateCcw size={12} aria-hidden="true" /> reset in Settings
+          </span>
         </footer>
       </div>
     </div>

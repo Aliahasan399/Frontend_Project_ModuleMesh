@@ -34,7 +34,15 @@ export const eventSchemas = {
   'incident.resolved': z.object({ incidentId: id, resolution: z.string().trim().min(1).max(400) }),
   'remote.status.changed': z.object({
     remoteId: id,
-    status: z.enum(['not-registered', 'registered', 'loading', 'loaded', 'failed', 'unavailable', 'disabled']),
+    status: z.enum([
+      'not-registered',
+      'registered',
+      'loading',
+      'loaded',
+      'failed',
+      'unavailable',
+      'disabled',
+    ]),
   }),
   'release.selected': z.object({
     remoteId: id,
@@ -119,10 +127,15 @@ export const eventEnvelopeSchema = z.object({
   destination: z.enum(['host', 'all', 'workspace', 'incidents', 'insights']),
 });
 
-export function validateEvent(input: unknown): { ok: true; event: Omit<ModuleMeshEvent, 'id' | 'timestamp'> } | { ok: false; reason: string } {
+export function validateEvent(
+  input: unknown,
+): { ok: true; event: Omit<ModuleMeshEvent, 'id' | 'timestamp'> } | { ok: false; reason: string } {
   const envelope = eventEnvelopeSchema.safeParse(input);
   if (!envelope.success) {
-    return { ok: false, reason: envelope.error.issues[0]?.message ?? 'The event envelope is invalid.' };
+    return {
+      ok: false,
+      reason: envelope.error.issues[0]?.message ?? 'The event envelope is invalid.',
+    };
   }
   const schema = eventSchemas[envelope.data.type as EventType];
   if (!schema) {

@@ -29,7 +29,10 @@ type RuntimeInstance = NonNullable<ReturnType<RuntimeModule['getInstance']>>;
 
 const HOST_NAME = 'modulemesh_host';
 
-async function findHostInstance(runtime: RuntimeModule, timeoutMs = 4000): Promise<RuntimeInstance | null> {
+async function findHostInstance(
+  runtime: RuntimeModule,
+  timeoutMs = 4000,
+): Promise<RuntimeInstance | null> {
   const find = (): RuntimeInstance | null =>
     runtime.getInstance() ?? runtime.getInstance((instance) => instance.name === HOST_NAME);
   const existing = find();

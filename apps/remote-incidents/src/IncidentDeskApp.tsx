@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Clock, Plus, RotateCcw, Search, ShieldAlert } from 'lucide-react';
-import type { Environment, Incident, IncidentStatus, Priority, RemoteModuleProps } from '@modulemesh/contracts';
+import type {
+  Environment,
+  Incident,
+  IncidentStatus,
+  Priority,
+  RemoteModuleProps,
+} from '@modulemesh/contracts';
 import { useIncidentStore, RUNBOOKS, type IncidentDraft } from './store';
 import { incidentAssignees } from './seed';
 import styles from './styles.module.css';
@@ -27,7 +33,11 @@ const STATUS_LABEL: Record<IncidentStatus, string> = {
   resolved: 'Resolved',
 };
 
-function publish(publishEvent: RemoteModuleProps['publishEvent'], type: string, payload: unknown): void {
+function publish(
+  publishEvent: RemoteModuleProps['publishEvent'],
+  type: string,
+  payload: unknown,
+): void {
   publishEvent?.({ type, payload, destination: 'all' });
 }
 
@@ -40,12 +50,24 @@ function incidentFromRoute(routePath: string | undefined): string | null {
   return match?.[1]?.toUpperCase() ?? null;
 }
 
-export default function IncidentDeskApp({ standalone = false, routePath, onNavigate, publishEvent }: RemoteModuleProps) {
+export default function IncidentDeskApp({
+  standalone = false,
+  routePath,
+  onNavigate,
+  publishEvent,
+}: RemoteModuleProps) {
   const [tabChoice, setTabChoice] = useState<{ route: string | undefined; tab: Tab } | null>(null);
-  const tab: Tab = tabChoice && tabChoice.route === routePath ? tabChoice.tab : tabFromRoute(routePath);
+  const tab: Tab =
+    tabChoice && tabChoice.route === routePath ? tabChoice.tab : tabFromRoute(routePath);
   const setTab = (next: Tab): void => setTabChoice({ route: routePath, tab: next });
-  const [selectedChoice, setSelectedChoice] = useState<{ route: string | undefined; id: string | null } | null>(null);
-  const selectedId = selectedChoice && selectedChoice.route === routePath ? selectedChoice.id : incidentFromRoute(routePath);
+  const [selectedChoice, setSelectedChoice] = useState<{
+    route: string | undefined;
+    id: string | null;
+  } | null>(null);
+  const selectedId =
+    selectedChoice && selectedChoice.route === routePath
+      ? selectedChoice.id
+      : incidentFromRoute(routePath);
   const setSelectedId = (id: string | null): void => setSelectedChoice({ route: routePath, id });
   const [query, setQuery] = useState('');
   const [severityFilter, setSeverityFilter] = useState<SeverityFilter>('all');
@@ -69,7 +91,13 @@ export default function IncidentDeskApp({ standalone = false, routePath, onNavig
     return incidents.filter((incident) => {
       if (severityFilter !== 'all' && incident.severity !== severityFilter) return false;
       if (statusFilter !== 'all' && incident.status !== statusFilter) return false;
-      if (needle && !`${incident.id} ${incident.title} ${incident.summary} ${incident.service}`.toLowerCase().includes(needle)) return false;
+      if (
+        needle &&
+        !`${incident.id} ${incident.title} ${incident.summary} ${incident.service}`
+          .toLowerCase()
+          .includes(needle)
+      )
+        return false;
       return true;
     });
   }, [incidents, query, severityFilter, statusFilter]);
@@ -82,8 +110,12 @@ export default function IncidentDeskApp({ standalone = false, routePath, onNavig
 
   const stats = useMemo(() => {
     const open = incidents.filter((incident) => incident.status !== 'resolved').length;
-    const critical = incidents.filter((incident) => incident.severity === 'critical' && incident.status !== 'resolved').length;
-    const investigating = incidents.filter((incident) => incident.status === 'investigating').length;
+    const critical = incidents.filter(
+      (incident) => incident.severity === 'critical' && incident.status !== 'resolved',
+    ).length;
+    const investigating = incidents.filter(
+      (incident) => incident.status === 'investigating',
+    ).length;
     const resolved = incidents.filter((incident) => incident.status === 'resolved').length;
     return { open, critical, investigating, resolved };
   }, [incidents]);
@@ -125,7 +157,10 @@ export default function IncidentDeskApp({ standalone = false, routePath, onNavig
     const text = resolutionText.trim();
     if (text.length < 8) return;
     resolveIncident(selected.id, noteAuthor, text);
-    publish(publishEvent, 'incident.status.changed', { incidentId: selected.id, status: 'resolved' });
+    publish(publishEvent, 'incident.status.changed', {
+      incidentId: selected.id,
+      status: 'resolved',
+    });
     publish(publishEvent, 'incident.resolved', { incidentId: selected.id, resolution: text });
     setShowResolve(false);
     setResolutionText('');
@@ -145,29 +180,41 @@ export default function IncidentDeskApp({ standalone = false, routePath, onNavig
     setShowResolve(false);
   };
 
-  const remoteLabel = (id: string): string => INCIDENT_REMOTES.find((item) => item.id === id)?.label ?? id;
+  const remoteLabel = (id: string): string =>
+    INCIDENT_REMOTES.find((item) => item.id === id)?.label ?? id;
 
   return (
     <div className={styles.root} data-standalone={standalone ? 'true' : undefined}>
       <header className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>{standalone ? 'Incident Desk · standalone build' : 'Remote application · Incident Desk'}</p>
+          <p className={styles.eyebrow}>
+            {standalone ? 'Incident Desk · standalone build' : 'Remote application · Incident Desk'}
+          </p>
           <h1 className={styles.title}>Failure investigation &amp; resolution</h1>
           <p className={styles.subtitle}>
-            Demonstration incidents modelled on real Module Federation failure modes: missing remotes, version
-            conflicts, unavailable servers and route clashes. All records are sample data stored locally.
+            Demonstration incidents modelled on real Module Federation failure modes: missing
+            remotes, version conflicts, unavailable servers and route clashes. All records are
+            sample data stored locally.
           </p>
         </div>
         <div className={styles.actions}>
           {onNavigate ? (
-            <button type="button" className={`${styles.btn} ${styles.btnGhost}`} onClick={() => onNavigate('/incidents/runbooks')}>
+            <button
+              type="button"
+              className={`${styles.btn} ${styles.btnGhost}`}
+              onClick={() => onNavigate('/incidents/runbooks')}
+            >
               Runbooks
             </button>
           ) : null}
           <button type="button" className={styles.btn} onClick={handleReset}>
             <RotateCcw size={13} aria-hidden="true" /> Reset sample data
           </button>
-          <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={() => setCreating(true)}>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnPrimary}`}
+            onClick={() => setCreating(true)}
+          >
             <Plus size={14} aria-hidden="true" /> New incident
           </button>
         </div>
@@ -181,7 +228,10 @@ export default function IncidentDeskApp({ standalone = false, routePath, onNavig
         </div>
         <div className={styles.stat}>
           <p className={styles.statLabel}>Critical &amp; active</p>
-          <p className={styles.statValue} style={{ color: stats.critical > 0 ? 'var(--mm-danger)' : undefined }}>
+          <p
+            className={styles.statValue}
+            style={{ color: stats.critical > 0 ? 'var(--mm-danger)' : undefined }}
+          >
             {stats.critical}
           </p>
           <p className={styles.statHint}>Highest priority queue</p>
@@ -251,7 +301,12 @@ export default function IncidentDeskApp({ standalone = false, routePath, onNavig
                 aria-label="Search incidents"
               />
             </div>
-            <select className={styles.select} value={severityFilter} onChange={(event) => setSeverityFilter(event.target.value as SeverityFilter)} aria-label="Filter by severity">
+            <select
+              className={styles.select}
+              value={severityFilter}
+              onChange={(event) => setSeverityFilter(event.target.value as SeverityFilter)}
+              aria-label="Filter by severity"
+            >
               <option value="all">Any severity</option>
               {SEVERITIES.map((severity) => (
                 <option key={severity} value={severity}>
@@ -259,7 +314,12 @@ export default function IncidentDeskApp({ standalone = false, routePath, onNavig
                 </option>
               ))}
             </select>
-            <select className={styles.select} value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as StatusFilter)} aria-label="Filter by status">
+            <select
+              className={styles.select}
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
+              aria-label="Filter by status"
+            >
               <option value="all">Any status</option>
               {STATUSES.map((status) => (
                 <option key={status} value={status}>
@@ -270,9 +330,15 @@ export default function IncidentDeskApp({ standalone = false, routePath, onNavig
           </div>
 
           <div className={styles.layout}>
-            <ul className={styles.list} aria-label="Incidents" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            <ul
+              className={styles.list}
+              aria-label="Incidents"
+              style={{ listStyle: 'none', margin: 0, padding: 0 }}
+            >
               {filtered.length === 0 ? (
-                <li><p className={styles.empty}>No incidents match the current filters.</p></li>
+                <li>
+                  <p className={styles.empty}>No incidents match the current filters.</p>
+                </li>
               ) : (
                 filtered.map((incident) => (
                   <li key={incident.id}>
@@ -284,9 +350,19 @@ export default function IncidentDeskApp({ standalone = false, routePath, onNavig
                     >
                       <span className={styles.itemTop}>
                         <span className={styles.id}>{incident.id}</span>
-                        <span className={`${styles.badge} ${styles[`sev${incident.severity[0]!.toUpperCase()}${incident.severity.slice(1)}`]}`}>{incident.severity}</span>
-                        <span className={`${styles.badge} ${styles[`st${incident.status[0]!.toUpperCase()}${incident.status.slice(1)}`]}`}>{STATUS_LABEL[incident.status]}</span>
-                        <span className={styles.id} style={{ marginLeft: 'auto' }}>{incident.environment}</span>
+                        <span
+                          className={`${styles.badge} ${styles[`sev${incident.severity[0]!.toUpperCase()}${incident.severity.slice(1)}`]}`}
+                        >
+                          {incident.severity}
+                        </span>
+                        <span
+                          className={`${styles.badge} ${styles[`st${incident.status[0]!.toUpperCase()}${incident.status.slice(1)}`]}`}
+                        >
+                          {STATUS_LABEL[incident.status]}
+                        </span>
+                        <span className={styles.id} style={{ marginLeft: 'auto' }}>
+                          {incident.environment}
+                        </span>
                       </span>
                       <span className={styles.itemTitle}>{incident.title}</span>
                       <span className={styles.itemSummary}>{incident.summary}</span>
@@ -323,14 +399,18 @@ export default function IncidentDeskApp({ standalone = false, routePath, onNavig
               />
             ) : (
               <aside className={styles.detail}>
-                <p className={styles.empty}>Select an incident to view its investigation timeline.</p>
+                <p className={styles.empty}>
+                  Select an incident to view its investigation timeline.
+                </p>
               </aside>
             )}
           </div>
         </>
       )}
 
-      {creating ? <CreateIncidentModal onClose={() => setCreating(false)} onCreate={createIncident} /> : null}
+      {creating ? (
+        <CreateIncidentModal onClose={() => setCreating(false)} onCreate={createIncident} />
+      ) : null}
     </div>
   );
 }
@@ -338,7 +418,12 @@ export default function IncidentDeskApp({ standalone = false, routePath, onNavig
 function formatWhen(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return date.toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
 
 function IncidentDetail({
@@ -377,21 +462,57 @@ function IncidentDetail({
     <aside className={styles.detail} aria-label={`Incident ${incident.id} detail`}>
       <div className={styles.detailHead}>
         <span className={styles.id}>{incident.id}</span>
-        <span className={`${styles.badge} ${styles[`sev${incident.severity[0]!.toUpperCase()}${incident.severity.slice(1)}`]}`}>{incident.severity}</span>
-        <span className={`${styles.badge} ${styles[`st${incident.status[0]!.toUpperCase()}${incident.status.slice(1)}`]}`}>{STATUS_LABEL[incident.status]}</span>
+        <span
+          className={`${styles.badge} ${styles[`sev${incident.severity[0]!.toUpperCase()}${incident.severity.slice(1)}`]}`}
+        >
+          {incident.severity}
+        </span>
+        <span
+          className={`${styles.badge} ${styles[`st${incident.status[0]!.toUpperCase()}${incident.status.slice(1)}`]}`}
+        >
+          {STATUS_LABEL[incident.status]}
+        </span>
       </div>
       <h2 className={styles.detailTitle}>{incident.title}</h2>
       <p className={styles.detailSummary}>{incident.summary}</p>
 
       <dl className={styles.meta}>
-        <div><dt className={styles.metaLabel}>Assignee</dt><dd className={styles.metaValue}>{incident.assignee}</dd></div>
-        <div><dt className={styles.metaLabel}>Service / owner</dt><dd className={styles.metaValue}>{incident.service}</dd></div>
-        <div><dt className={styles.metaLabel}>Related application</dt><dd className={styles.metaValue}>{remoteLabel} ({incident.remoteId})</dd></div>
-        <div><dt className={styles.metaLabel}>Environment</dt><dd className={styles.metaValue}>{incident.environment}</dd></div>
-        <div><dt className={styles.metaLabel}>Runbook</dt><dd className={styles.metaValue}>{runbook ? `${runbook.id} — ${runbook.title}` : incident.runbook || 'None'}</dd></div>
-        <div><dt className={styles.metaLabel}>Scenario</dt><dd className={styles.metaValue}>{incident.scenario.replaceAll('-', ' ')}</dd></div>
-        <div><dt className={styles.metaLabel}>Opened</dt><dd className={styles.metaValue}>{formatWhen(incident.createdAt)}</dd></div>
-        <div><dt className={styles.metaLabel}>Last update</dt><dd className={styles.metaValue}>{formatWhen(incident.updatedAt)}</dd></div>
+        <div>
+          <dt className={styles.metaLabel}>Assignee</dt>
+          <dd className={styles.metaValue}>{incident.assignee}</dd>
+        </div>
+        <div>
+          <dt className={styles.metaLabel}>Service / owner</dt>
+          <dd className={styles.metaValue}>{incident.service}</dd>
+        </div>
+        <div>
+          <dt className={styles.metaLabel}>Related application</dt>
+          <dd className={styles.metaValue}>
+            {remoteLabel} ({incident.remoteId})
+          </dd>
+        </div>
+        <div>
+          <dt className={styles.metaLabel}>Environment</dt>
+          <dd className={styles.metaValue}>{incident.environment}</dd>
+        </div>
+        <div>
+          <dt className={styles.metaLabel}>Runbook</dt>
+          <dd className={styles.metaValue}>
+            {runbook ? `${runbook.id} — ${runbook.title}` : incident.runbook || 'None'}
+          </dd>
+        </div>
+        <div>
+          <dt className={styles.metaLabel}>Scenario</dt>
+          <dd className={styles.metaValue}>{incident.scenario.replaceAll('-', ' ')}</dd>
+        </div>
+        <div>
+          <dt className={styles.metaLabel}>Opened</dt>
+          <dd className={styles.metaValue}>{formatWhen(incident.createdAt)}</dd>
+        </div>
+        <div>
+          <dt className={styles.metaLabel}>Last update</dt>
+          <dd className={styles.metaValue}>{formatWhen(incident.updatedAt)}</dd>
+        </div>
       </dl>
 
       {incident.resolution ? (
@@ -401,9 +522,13 @@ function IncidentDetail({
       ) : null}
 
       <div>
-        <p className={styles.sectionTitle} style={{ marginBottom: 10 }}>Resolution workflow</p>
+        <p className={styles.sectionTitle} style={{ marginBottom: 10 }}>
+          Resolution workflow
+        </p>
         <div className={styles.fieldRow}>
-          <label className={styles.metaLabel} htmlFor="inc-act-as">Acting as</label>
+          <label className={styles.metaLabel} htmlFor="inc-act-as">
+            Acting as
+          </label>
           <select
             id="inc-act-as"
             className={styles.select}
@@ -417,7 +542,9 @@ function IncidentDetail({
               </option>
             ))}
           </select>
-          <label className={styles.metaLabel} htmlFor="inc-status">Status</label>
+          <label className={styles.metaLabel} htmlFor="inc-status">
+            Status
+          </label>
           <select
             id="inc-status"
             className={styles.select}
@@ -432,7 +559,11 @@ function IncidentDetail({
             ))}
           </select>
           {incident.status !== 'resolved' ? (
-            <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={() => setShowResolve(!showResolve)}>
+            <button
+              type="button"
+              className={`${styles.btn} ${styles.btnPrimary}`}
+              onClick={() => setShowResolve(!showResolve)}
+            >
               <CheckCircle2 size={13} aria-hidden="true" /> Resolve…
             </button>
           ) : null}
@@ -440,7 +571,9 @@ function IncidentDetail({
 
         {showResolve && incident.status !== 'resolved' ? (
           <div className={styles.noteForm} style={{ marginTop: 10 }}>
-            <label className={styles.label} htmlFor="inc-resolution">Resolution record (required to resolve)</label>
+            <label className={styles.label} htmlFor="inc-resolution">
+              Resolution record (required to resolve)
+            </label>
             <textarea
               id="inc-resolution"
               className={styles.textarea}
@@ -460,14 +593,18 @@ function IncidentDetail({
               <button type="button" className={styles.btn} onClick={() => setShowResolve(false)}>
                 Cancel
               </button>
-              {resolutionText.trim().length < 8 ? <span className={styles.error}>At least 8 characters.</span> : null}
+              {resolutionText.trim().length < 8 ? (
+                <span className={styles.error}>At least 8 characters.</span>
+              ) : null}
             </div>
           </div>
         ) : null}
       </div>
 
       <div>
-        <p className={styles.sectionTitle} style={{ marginBottom: 10 }}>Investigation timeline</p>
+        <p className={styles.sectionTitle} style={{ marginBottom: 10 }}>
+          Investigation timeline
+        </p>
         <ol className={styles.timeline}>
           {[...incident.timeline].reverse().map((update) => (
             <li key={update.id} className={styles.timelineItem}>
@@ -485,7 +622,9 @@ function IncidentDetail({
       </div>
 
       <div className={styles.noteForm}>
-        <label className={styles.label} htmlFor="inc-note">Add investigation note</label>
+        <label className={styles.label} htmlFor="inc-note">
+          Add investigation note
+        </label>
         <textarea
           id="inc-note"
           className={styles.textarea}
@@ -494,10 +633,20 @@ function IncidentDetail({
           placeholder="Observation, hypothesis or next step…"
         />
         <div className={styles.fieldRow}>
-          <button type="button" className={styles.btn} disabled={note.trim().length < 2} onClick={onAddNote}>
+          <button
+            type="button"
+            className={styles.btn}
+            disabled={note.trim().length < 2}
+            onClick={onAddNote}
+          >
             <Clock size={13} aria-hidden="true" /> Add note
           </button>
-          <button type="button" className={`${styles.btn} ${styles.btnDanger}`} onClick={onDelete} style={{ marginLeft: 'auto' }}>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnDanger}`}
+            onClick={onDelete}
+            style={{ marginLeft: 'auto' }}
+          >
             Delete incident
           </button>
         </div>
@@ -506,7 +655,13 @@ function IncidentDetail({
   );
 }
 
-function CreateIncidentModal({ onClose, onCreate }: { onClose: () => void; onCreate: (draft: IncidentDraft) => void }) {
+function CreateIncidentModal({
+  onClose,
+  onCreate,
+}: {
+  onClose: () => void;
+  onCreate: (draft: IncidentDraft) => void;
+}) {
   const [title, setTitle] = useState('');
   const [summary, setSummary] = useState('');
   const [severity, setSeverity] = useState<Priority>('medium');
@@ -528,7 +683,8 @@ function CreateIncidentModal({ onClose, onCreate }: { onClose: () => void; onCre
   const submit = (): void => {
     const next: Record<string, string> = {};
     if (title.trim().length < 5) next.title = 'Enter a title of at least 5 characters.';
-    if (summary.trim().length < 10) next.summary = 'Describe the failure in at least 10 characters.';
+    if (summary.trim().length < 10)
+      next.summary = 'Describe the failure in at least 10 characters.';
     setErrors(next);
     if (Object.keys(next).length > 0) return;
     const service = INCIDENT_REMOTES.find((item) => item.id === remoteId)?.label ?? remoteId;
@@ -577,60 +733,160 @@ function CreateIncidentModal({ onClose, onCreate }: { onClose: () => void; onCre
           boxShadow: 'var(--mm-shadow)',
         }}
       >
-        <h2 style={{ fontFamily: 'var(--mm-font-display)', fontSize: 16, marginBottom: 14 }}>New incident</h2>
+        <h2 style={{ fontFamily: 'var(--mm-font-display)', fontSize: 16, marginBottom: 14 }}>
+          New incident
+        </h2>
         <div className={styles.form}>
           <div className={`${styles.field} ${styles.formFull}`}>
-            <label className={styles.label} htmlFor="inc-title">Title</label>
-            <input id="inc-title" className={styles.inputPlain} style={{ paddingLeft: 10 }} value={title} onChange={(event) => setTitle(event.target.value)} />
-            {errors.title ? <p className={styles.error} role="alert">{errors.title}</p> : null}
+            <label className={styles.label} htmlFor="inc-title">
+              Title
+            </label>
+            <input
+              id="inc-title"
+              className={styles.inputPlain}
+              style={{ paddingLeft: 10 }}
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+            />
+            {errors.title ? (
+              <p className={styles.error} role="alert">
+                {errors.title}
+              </p>
+            ) : null}
           </div>
           <div className={`${styles.field} ${styles.formFull}`}>
-            <label className={styles.label} htmlFor="inc-summary">Summary</label>
-            <textarea id="inc-summary" className={styles.textarea} value={summary} onChange={(event) => setSummary(event.target.value)} />
-            {errors.summary ? <p className={styles.error} role="alert">{errors.summary}</p> : null}
+            <label className={styles.label} htmlFor="inc-summary">
+              Summary
+            </label>
+            <textarea
+              id="inc-summary"
+              className={styles.textarea}
+              value={summary}
+              onChange={(event) => setSummary(event.target.value)}
+            />
+            {errors.summary ? (
+              <p className={styles.error} role="alert">
+                {errors.summary}
+              </p>
+            ) : null}
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="inc-severity">Severity</label>
-            <select id="inc-severity" className={styles.select} style={{ width: '100%' }} value={severity} onChange={(event) => setSeverity(event.target.value as Priority)}>
-              {SEVERITIES.map((item) => <option key={item} value={item}>{item}</option>)}
+            <label className={styles.label} htmlFor="inc-severity">
+              Severity
+            </label>
+            <select
+              id="inc-severity"
+              className={styles.select}
+              style={{ width: '100%' }}
+              value={severity}
+              onChange={(event) => setSeverity(event.target.value as Priority)}
+            >
+              {SEVERITIES.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
             </select>
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="inc-assignee">Assignee</label>
-            <select id="inc-assignee" className={styles.select} style={{ width: '100%' }} value={assignee} onChange={(event) => setAssignee(event.target.value)}>
-              {incidentAssignees.map((name) => <option key={name} value={name}>{name}</option>)}
+            <label className={styles.label} htmlFor="inc-assignee">
+              Assignee
+            </label>
+            <select
+              id="inc-assignee"
+              className={styles.select}
+              style={{ width: '100%' }}
+              value={assignee}
+              onChange={(event) => setAssignee(event.target.value)}
+            >
+              {incidentAssignees.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
             </select>
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="inc-remote">Related application</label>
-            <select id="inc-remote" className={styles.select} style={{ width: '100%' }} value={remoteId} onChange={(event) => setRemoteId(event.target.value)}>
-              {INCIDENT_REMOTES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+            <label className={styles.label} htmlFor="inc-remote">
+              Related application
+            </label>
+            <select
+              id="inc-remote"
+              className={styles.select}
+              style={{ width: '100%' }}
+              value={remoteId}
+              onChange={(event) => setRemoteId(event.target.value)}
+            >
+              {INCIDENT_REMOTES.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
+                </option>
+              ))}
             </select>
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="inc-env">Environment</label>
-            <select id="inc-env" className={styles.select} style={{ width: '100%' }} value={environment} onChange={(event) => setEnvironment(event.target.value as Environment)}>
-              {ENVIRONMENTS.map((item) => <option key={item} value={item}>{item}</option>)}
+            <label className={styles.label} htmlFor="inc-env">
+              Environment
+            </label>
+            <select
+              id="inc-env"
+              className={styles.select}
+              style={{ width: '100%' }}
+              value={environment}
+              onChange={(event) => setEnvironment(event.target.value as Environment)}
+            >
+              {ENVIRONMENTS.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
             </select>
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="inc-runbook">Runbook</label>
-            <select id="inc-runbook" className={styles.select} style={{ width: '100%' }} value={runbook} onChange={(event) => setRunbook(event.target.value)}>
-              {RUNBOOKS.map((item) => <option key={item.id} value={item.id}>{item.id} — {item.title}</option>)}
+            <label className={styles.label} htmlFor="inc-runbook">
+              Runbook
+            </label>
+            <select
+              id="inc-runbook"
+              className={styles.select}
+              style={{ width: '100%' }}
+              value={runbook}
+              onChange={(event) => setRunbook(event.target.value)}
+            >
+              {RUNBOOKS.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.id} — {item.title}
+                </option>
+              ))}
             </select>
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="inc-scenario">Failure scenario</label>
-            <select id="inc-scenario" className={styles.select} style={{ width: '100%' }} value={scenario} onChange={(event) => setScenario(event.target.value)}>
+            <label className={styles.label} htmlFor="inc-scenario">
+              Failure scenario
+            </label>
+            <select
+              id="inc-scenario"
+              className={styles.select}
+              style={{ width: '100%' }}
+              value={scenario}
+              onChange={(event) => setScenario(event.target.value)}
+            >
               <option value="remote-module-fails-to-load">Remote module fails to load</option>
-              <option value="shared-dependency-version-conflict">Shared dependency version conflict</option>
+              <option value="shared-dependency-version-conflict">
+                Shared dependency version conflict
+              </option>
               <option value="deployment-compatibility-issue">Deployment compatibility issue</option>
               <option value="remote-application-unavailable">Remote application unavailable</option>
               <option value="route-conflict">Route conflict</option>
             </select>
           </div>
-          <div className={`${styles.fieldRow} ${styles.formFull}`} style={{ justifyContent: 'flex-end' }}>
-            <button type="button" className={styles.btn} onClick={onClose}>Cancel</button>
+          <div
+            className={`${styles.fieldRow} ${styles.formFull}`}
+            style={{ justifyContent: 'flex-end' }}
+          >
+            <button type="button" className={styles.btn} onClick={onClose}>
+              Cancel
+            </button>
             <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={submit}>
               <ShieldAlert size={13} aria-hidden="true" /> Create incident
             </button>
@@ -640,6 +896,3 @@ function CreateIncidentModal({ onClose, onCreate }: { onClose: () => void; onCre
     </div>
   );
 }
-
-
-

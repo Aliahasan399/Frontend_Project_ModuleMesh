@@ -19,7 +19,11 @@ import styles from './styles.module.css';
 type Tab = 'overview' | 'releases' | 'workload';
 
 const RANGES: MetricRange[] = ['7d', '30d', '90d'];
-const RANGE_LABEL: Record<MetricRange, string> = { '7d': 'Last 7 days', '30d': 'Last 30 days', '90d': 'Last 90 days' };
+const RANGE_LABEL: Record<MetricRange, string> = {
+  '7d': 'Last 7 days',
+  '30d': 'Last 30 days',
+  '90d': 'Last 90 days',
+};
 function formatPercent(value: number): string {
   return `${(value * 100).toFixed(2)}%`;
 }
@@ -28,12 +32,18 @@ function formatNumber(value: number): string {
   return value.toLocaleString('en-US');
 }
 
-function formatDelta(value: number | null, goodWhenNegative: boolean): { text: string; tone: 'good' | 'bad' | 'flat' } {
+function formatDelta(
+  value: number | null,
+  goodWhenNegative: boolean,
+): { text: string; tone: 'good' | 'bad' | 'flat' } {
   if (value === null) return { text: 'No previous window to compare', tone: 'flat' };
   const pct = Math.round(value * 100);
   if (pct === 0) return { text: 'Flat vs previous window', tone: 'flat' };
   const improved = goodWhenNegative ? pct < 0 : pct > 0;
-  return { text: `${pct > 0 ? '+' : ''}${pct}% vs previous window`, tone: improved ? 'good' : 'bad' };
+  return {
+    text: `${pct > 0 ? '+' : ''}${pct}% vs previous window`,
+    tone: improved ? 'good' : 'bad',
+  };
 }
 
 function tabFromRoute(routePath: string | undefined): Tab {
@@ -42,9 +52,15 @@ function tabFromRoute(routePath: string | undefined): Tab {
   return 'overview';
 }
 
-export default function InsightsApp({ standalone = false, routePath, onNavigate, publishEvent }: RemoteModuleProps) {
+export default function InsightsApp({
+  standalone = false,
+  routePath,
+  onNavigate,
+  publishEvent,
+}: RemoteModuleProps) {
   const [tabChoice, setTabChoice] = useState<{ route: string | undefined; tab: Tab } | null>(null);
-  const tab: Tab = tabChoice && tabChoice.route === routePath ? tabChoice.tab : tabFromRoute(routePath);
+  const tab: Tab =
+    tabChoice && tabChoice.route === routePath ? tabChoice.tab : tabFromRoute(routePath);
   const setTab = (next: Tab): void => setTabChoice({ route: routePath, tab: next });
   const [range, setRange] = useState<MetricRange>('30d');
   const [environment, setEnvironment] = useState<Environment | 'all'>('all');
@@ -104,18 +120,27 @@ export default function InsightsApp({ standalone = false, routePath, onNavigate,
     <div className={styles.root} data-standalone={standalone ? 'true' : undefined}>
       <header className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>{standalone ? 'Engineering Insights · standalone build' : 'Remote application · Engineering Insights'}</p>
+          <p className={styles.eyebrow}>
+            {standalone
+              ? 'Engineering Insights · standalone build'
+              : 'Remote application · Engineering Insights'}
+          </p>
           <h1 className={styles.title}>Delivery &amp; runtime analytics</h1>
           <p className={styles.subtitle}>
-            Explore release activity, build duration, remote load performance and failure trends. Changing the
-            filters updates every chart and the export.
+            Explore release activity, build duration, remote load performance and failure trends.
+            Changing the filters updates every chart and the export.
           </p>
           <p className={styles.synthetic}>
-            <Info size={12} aria-hidden="true" /> Synthetic demonstration dataset — not real company telemetry
+            <Info size={12} aria-hidden="true" /> Synthetic demonstration dataset — not real company
+            telemetry
           </p>
         </div>
         <div className={styles.actions}>
-          <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={exportCsv}>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnPrimary}`}
+            onClick={exportCsv}
+          >
             <Download size={13} aria-hidden="true" /> Export CSV
           </button>
         </div>
@@ -172,7 +197,13 @@ export default function InsightsApp({ standalone = false, routePath, onNavigate,
             onClick={() => {
               setTab(item.id);
               if (onNavigate && !standalone) {
-                onNavigate(item.id === 'releases' ? '/insights/releases' : item.id === 'workload' ? '/insights/performance' : '/insights');
+                onNavigate(
+                  item.id === 'releases'
+                    ? '/insights/releases'
+                    : item.id === 'workload'
+                      ? '/insights/performance'
+                      : '/insights',
+                );
               }
             }}
           >
@@ -187,7 +218,9 @@ export default function InsightsApp({ standalone = false, routePath, onNavigate,
             <div className={styles.stat}>
               <p className={styles.statLabel}>Builds</p>
               <p className={styles.statValue}>{formatNumber(summary.totalBuilds)}</p>
-              <p className={`${styles.statDelta} ${buildDelta.tone === 'good' ? styles.deltaGood : buildDelta.tone === 'bad' ? styles.deltaBad : ''}`.trim()}>
+              <p
+                className={`${styles.statDelta} ${buildDelta.tone === 'good' ? styles.deltaGood : buildDelta.tone === 'bad' ? styles.deltaBad : ''}`.trim()}
+              >
                 {buildDelta.text}
               </p>
             </div>
@@ -199,46 +232,94 @@ export default function InsightsApp({ standalone = false, routePath, onNavigate,
             <div className={styles.stat}>
               <p className={styles.statLabel}>Median remote load</p>
               <p className={styles.statValue}>{summary.avgLoadMs} ms</p>
-              <p className={`${styles.statDelta} ${loadDelta.tone === 'good' ? styles.deltaGood : loadDelta.tone === 'bad' ? styles.deltaBad : ''}`.trim()}>
+              <p
+                className={`${styles.statDelta} ${loadDelta.tone === 'good' ? styles.deltaGood : loadDelta.tone === 'bad' ? styles.deltaBad : ''}`.trim()}
+              >
                 {loadDelta.text}
               </p>
             </div>
             <div className={styles.stat}>
               <p className={styles.statLabel}>Failure rate</p>
               <p className={styles.statValue}>{formatPercent(summary.avgFailureRate)}</p>
-              <p className={`${styles.statDelta} ${failureDelta.tone === 'good' ? styles.deltaGood : failureDelta.tone === 'bad' ? styles.deltaBad : ''}`.trim()}>
+              <p
+                className={`${styles.statDelta} ${failureDelta.tone === 'good' ? styles.deltaGood : failureDelta.tone === 'bad' ? styles.deltaBad : ''}`.trim()}
+              >
                 {failureDelta.text}
               </p>
             </div>
           </section>
 
           <div className={styles.grid2}>
-            <Panel title="Build duration trend" hint="minutes per build" description={METRIC_DESCRIPTIONS.buildMinutes}>
+            <Panel
+              title="Build duration trend"
+              hint="minutes per build"
+              description={METRIC_DESCRIPTIONS.buildMinutes}
+            >
               <LineChart
                 data={series}
                 caption={`Average build minutes per day over ${RANGE_LABEL[range].toLowerCase()}`}
-                series={[{ key: 'buildMinutes', label: 'Build minutes', color: 'var(--mm-accent)', format: (value) => value.toFixed(0) }]}
+                series={[
+                  {
+                    key: 'buildMinutes',
+                    label: 'Build minutes',
+                    color: 'var(--mm-accent)',
+                    format: (value) => value.toFixed(0),
+                  },
+                ]}
               />
             </Panel>
-            <Panel title="Remote load performance" hint="milliseconds" description={METRIC_DESCRIPTIONS.loadMs}>
+            <Panel
+              title="Remote load performance"
+              hint="milliseconds"
+              description={METRIC_DESCRIPTIONS.loadMs}
+            >
               <LineChart
                 data={series}
                 caption={`Median remote load time in milliseconds per day over ${RANGE_LABEL[range].toLowerCase()}`}
-                series={[{ key: 'loadMs', label: 'Load ms', color: 'var(--mm-info)', format: (value) => `${Math.round(value)}ms` }]}
+                series={[
+                  {
+                    key: 'loadMs',
+                    label: 'Load ms',
+                    color: 'var(--mm-info)',
+                    format: (value) => `${Math.round(value)}ms`,
+                  },
+                ]}
               />
             </Panel>
-            <Panel title="Failure-rate trend" hint="percent of loads" description={METRIC_DESCRIPTIONS.failureRate}>
+            <Panel
+              title="Failure-rate trend"
+              hint="percent of loads"
+              description={METRIC_DESCRIPTIONS.failureRate}
+            >
               <LineChart
                 data={series}
                 caption={`Remote load failure rate per day over ${RANGE_LABEL[range].toLowerCase()}`}
-                series={[{ key: 'failureRate', label: 'Failure rate', color: 'var(--mm-danger)', format: (value) => `${(value * 100).toFixed(1)}%` }]}
+                series={[
+                  {
+                    key: 'failureRate',
+                    label: 'Failure rate',
+                    color: 'var(--mm-danger)',
+                    format: (value) => `${(value * 100).toFixed(1)}%`,
+                  },
+                ]}
               />
             </Panel>
-            <Panel title="Application usage" hint="synthetic sessions" description={METRIC_DESCRIPTIONS.usage}>
+            <Panel
+              title="Application usage"
+              hint="synthetic sessions"
+              description={METRIC_DESCRIPTIONS.usage}
+            >
               <LineChart
                 data={series}
                 caption={`Synthetic session usage per day over ${RANGE_LABEL[range].toLowerCase()}`}
-                series={[{ key: 'usage', label: 'Sessions', color: 'var(--mm-violet)', format: (value) => formatNumber(Math.round(value)) }]}
+                series={[
+                  {
+                    key: 'usage',
+                    label: 'Sessions',
+                    color: 'var(--mm-violet)',
+                    format: (value) => formatNumber(Math.round(value)),
+                  },
+                ]}
               />
             </Panel>
           </div>
@@ -256,19 +337,35 @@ export default function InsightsApp({ standalone = false, routePath, onNavigate,
                 <thead>
                   <tr>
                     <th scope="col">Environment</th>
-                    <th scope="col" className={styles.num}>Builds</th>
-                    <th scope="col" className={styles.num}>Avg build (min)</th>
-                    <th scope="col" className={styles.num}>Load (ms)</th>
-                    <th scope="col" className={styles.num}>Failure rate</th>
-                    <th scope="col" className={styles.num}>Sessions</th>
-                    <th scope="col" className={styles.num}>Incidents</th>
+                    <th scope="col" className={styles.num}>
+                      Builds
+                    </th>
+                    <th scope="col" className={styles.num}>
+                      Avg build (min)
+                    </th>
+                    <th scope="col" className={styles.num}>
+                      Load (ms)
+                    </th>
+                    <th scope="col" className={styles.num}>
+                      Failure rate
+                    </th>
+                    <th scope="col" className={styles.num}>
+                      Sessions
+                    </th>
+                    <th scope="col" className={styles.num}>
+                      Incidents
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {comparison.map(({ environment: env, summary: row }) => (
                     <tr key={env}>
                       <th scope="row">
-                        <span className={`${styles.badge} ${env === 'local' ? styles.envLocal : env === 'staging' ? styles.envStaging : styles.envProduction}`}>{env}</span>
+                        <span
+                          className={`${styles.badge} ${env === 'local' ? styles.envLocal : env === 'staging' ? styles.envStaging : styles.envProduction}`}
+                        >
+                          {env}
+                        </span>
                       </th>
                       <td className={styles.num}>{formatNumber(row.totalBuilds)}</td>
                       <td className={styles.num}>{row.avgBuildMinutes}</td>
@@ -287,15 +384,20 @@ export default function InsightsApp({ standalone = false, routePath, onNavigate,
             title="Data table"
             hint="text alternative to the charts"
             actions={
-              <button type="button" className={styles.btn} onClick={() => setShowTable((value) => !value)} aria-expanded={showTable}>
+              <button
+                type="button"
+                className={styles.btn}
+                onClick={() => setShowTable((value) => !value)}
+                aria-expanded={showTable}
+              >
                 {showTable ? 'Hide table' : 'Show table'}
               </button>
             }
           >
             {comparison.length === 0 ? null : (
               <div className={styles.note}>
-                Builds sparkline ({buildSpark.length} days) and load sparkline ({loadSpark.length} days, {failureSpark.length} failure points) are
-                summarised above.
+                Builds sparkline ({buildSpark.length} days) and load sparkline ({loadSpark.length}{' '}
+                days, {failureSpark.length} failure points) are summarised above.
               </div>
             )}
             {showTable ? (
@@ -304,12 +406,24 @@ export default function InsightsApp({ standalone = false, routePath, onNavigate,
                   <thead>
                     <tr>
                       <th scope="col">Date</th>
-                      <th scope="col" className={styles.num}>Builds</th>
-                      <th scope="col" className={styles.num}>Build minutes</th>
-                      <th scope="col" className={styles.num}>Load ms</th>
-                      <th scope="col" className={styles.num}>Failure rate</th>
-                      <th scope="col" className={styles.num}>Sessions</th>
-                      <th scope="col" className={styles.num}>Incidents</th>
+                      <th scope="col" className={styles.num}>
+                        Builds
+                      </th>
+                      <th scope="col" className={styles.num}>
+                        Build minutes
+                      </th>
+                      <th scope="col" className={styles.num}>
+                        Load ms
+                      </th>
+                      <th scope="col" className={styles.num}>
+                        Failure rate
+                      </th>
+                      <th scope="col" className={styles.num}>
+                        Sessions
+                      </th>
+                      <th scope="col" className={styles.num}>
+                        Incidents
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -329,8 +443,8 @@ export default function InsightsApp({ standalone = false, routePath, onNavigate,
               </div>
             ) : (
               <p className={styles.note} style={{ marginTop: 8 }}>
-                The table lists every daily sample behind the charts so the data is available without reading the
-                graphics.
+                The table lists every daily sample behind the charts so the data is available
+                without reading the graphics.
               </p>
             )}
           </Panel>
@@ -373,7 +487,9 @@ export default function InsightsApp({ standalone = false, routePath, onNavigate,
                       <th scope="col">Version</th>
                       <th scope="col">Environment</th>
                       <th scope="col">Outcome</th>
-                      <th scope="col" className={styles.num}>Duration</th>
+                      <th scope="col" className={styles.num}>
+                        Duration
+                      </th>
                       <th scope="col">Notes</th>
                     </tr>
                   </thead>
@@ -384,14 +500,23 @@ export default function InsightsApp({ standalone = false, routePath, onNavigate,
                         <td>{release.application}</td>
                         <td>{release.version}</td>
                         <td>
-                          <span className={`${styles.badge} ${release.environment === 'local' ? styles.envLocal : release.environment === 'staging' ? styles.envStaging : styles.envProduction}`}>
+                          <span
+                            className={`${styles.badge} ${release.environment === 'local' ? styles.envLocal : release.environment === 'staging' ? styles.envStaging : styles.envProduction}`}
+                          >
                             {release.environment}
                           </span>
                         </td>
                         <td>
-                          <span className={`${styles.badge} ${release.outcome === 'succeeded' ? styles.ok : styles.fail}`}>{release.outcome}</span>
+                          <span
+                            className={`${styles.badge} ${release.outcome === 'succeeded' ? styles.ok : styles.fail}`}
+                          >
+                            {release.outcome}
+                          </span>
                         </td>
-                        <td className={styles.num}>{Math.floor(release.durationSeconds / 60)}m {release.durationSeconds % 60}s</td>
+                        <td className={styles.num}>
+                          {Math.floor(release.durationSeconds / 60)}m {release.durationSeconds % 60}
+                          s
+                        </td>
                         <td style={{ whiteSpace: 'normal', minWidth: 220 }}>{release.notes}</td>
                       </tr>
                     ))}
@@ -402,7 +527,10 @@ export default function InsightsApp({ standalone = false, routePath, onNavigate,
           </Panel>
 
           <div className={styles.grid2}>
-            <Panel title="Build durations by release" description="Longer bars mean slower builds. Failed releases are shown with the successful ones.">
+            <Panel
+              title="Build durations by release"
+              description="Longer bars mean slower builds. Failed releases are shown with the successful ones."
+            >
               <BarList
                 items={releaseActivity.slice(0, 8).map((release) => ({
                   label: `${release.application.split(' ')[0]} ${release.version}`,
@@ -412,11 +540,21 @@ export default function InsightsApp({ standalone = false, routePath, onNavigate,
                 format={(value) => `${Math.floor(value / 60)}m`}
               />
             </Panel>
-            <Panel title="Incident frequency" description="Synthetic incidents per day across the selected range.">
+            <Panel
+              title="Incident frequency"
+              description="Synthetic incidents per day across the selected range."
+            >
               <LineChart
                 data={series}
                 caption={`Synthetic incident count per day over ${RANGE_LABEL[range].toLowerCase()}`}
-                series={[{ key: 'incidents', label: 'Incidents', color: 'var(--mm-warn)', format: (value) => value.toFixed(0) }]}
+                series={[
+                  {
+                    key: 'incidents',
+                    label: 'Incidents',
+                    color: 'var(--mm-warn)',
+                    format: (value) => value.toFixed(0),
+                  },
+                ]}
               />
             </Panel>
           </div>
@@ -425,7 +563,10 @@ export default function InsightsApp({ standalone = false, routePath, onNavigate,
 
       {tab === 'workload' ? (
         <div className={styles.grid2}>
-          <Panel title="Application usage" description="Synthetic sessions that opened each remote over the full sample window.">
+          <Panel
+            title="Application usage"
+            description="Synthetic sessions that opened each remote over the full sample window."
+          >
             <BarList
               items={applicationUsage.map((item, index) => ({
                 label: item.application,
@@ -436,7 +577,10 @@ export default function InsightsApp({ standalone = false, routePath, onNavigate,
             />
           </Panel>
 
-          <Panel title="Project completion" description="Mirrors the Workspace Hub sample projects. Counts are static sample values, not read from the Workspace store.">
+          <Panel
+            title="Project completion"
+            description="Mirrors the Workspace Hub sample projects. Counts are static sample values, not read from the Workspace store."
+          >
             <BarList
               items={projectCompletion.map((item) => ({
                 label: item.project,
@@ -446,16 +590,23 @@ export default function InsightsApp({ standalone = false, routePath, onNavigate,
               format={(value) => `${value}%`}
             />
             <p className={styles.note} style={{ marginTop: 10 }}>
-              {projectCompletion.map((item) => `${item.project}: ${item.completed}/${item.total}`).join(' · ')}
+              {projectCompletion
+                .map((item) => `${item.project}: ${item.completed}/${item.total}`)
+                .join(' · ')}
             </p>
           </Panel>
 
-          <Panel title="Team workload" description="Open task count and priority-weighted points per assignee (sample)." >
+          <Panel
+            title="Team workload"
+            description="Open task count and priority-weighted points per assignee (sample)."
+          >
             <BarList
               items={teamWorkload.map((item, index) => ({
                 label: item.name,
                 value: item.points,
-                color: ['var(--mm-accent)', 'var(--mm-info)', 'var(--mm-violet)', 'var(--mm-warn)'][index % 4],
+                color: ['var(--mm-accent)', 'var(--mm-info)', 'var(--mm-violet)', 'var(--mm-warn)'][
+                  index % 4
+                ],
               }))}
               format={(value) => `${value} pts`}
             />
@@ -465,7 +616,14 @@ export default function InsightsApp({ standalone = false, routePath, onNavigate,
             <LineChart
               data={series}
               caption={`Synthetic session usage per day over ${RANGE_LABEL[range].toLowerCase()}`}
-              series={[{ key: 'usage', label: 'Sessions', color: 'var(--mm-violet)', format: (value) => formatNumber(Math.round(value)) }]}
+              series={[
+                {
+                  key: 'usage',
+                  label: 'Sessions',
+                  color: 'var(--mm-violet)',
+                  format: (value) => formatNumber(Math.round(value)),
+                },
+              ]}
             />
           </Panel>
         </div>

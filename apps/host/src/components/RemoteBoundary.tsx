@@ -31,7 +31,11 @@ export class RemoteBoundary extends Component<Props, State> {
   override componentDidCatch(error: Error, info: ErrorInfo): void {
     // Kept as a console error so the failure is visible in browser diagnostics; the
     // host's diagnostics page reads registry + runtime state rather than console logs.
-    console.error(`[ModuleMesh] Remote "${this.props.remoteId}" threw while rendering`, error, info);
+    console.error(
+      `[ModuleMesh] Remote "${this.props.remoteId}" threw while rendering`,
+      error,
+      info,
+    );
   }
 
   private handleRetry = (): void => {
@@ -50,15 +54,17 @@ export class RemoteBoundary extends Component<Props, State> {
         <div className={styles.content}>
           <h2 className={styles.title}>This application crashed while rendering</h2>
           <p className={styles.description}>
-            The <strong>{this.props.remoteId}</strong> remote loaded, but its component threw an error. The rest
-            of ModuleMesh is still running.
+            The <strong>{this.props.remoteId}</strong> remote loaded, but its component threw an
+            error. The rest of ModuleMesh is still running.
           </p>
           <pre className={styles.message}>{error.message}</pre>
           <div className={styles.actions}>
             <Button variant="primary" onClick={this.handleRetry}>
               Reload application
             </Button>
-            {this.props.onReset ? <Button onClick={this.props.onReset}>Reset remote state</Button> : null}
+            {this.props.onReset ? (
+              <Button onClick={this.props.onReset}>Reset remote state</Button>
+            ) : null}
           </div>
         </div>
       </div>

@@ -191,9 +191,12 @@
   color: var(--mm-text);
   font-size: 12px;
   appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, var(--mm-muted) 50%),
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--mm-muted) 50%),
     linear-gradient(135deg, var(--mm-muted) 50%, transparent 50%);
-  background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%;
+  background-position:
+    calc(100% - 15px) 50%,
+    calc(100% - 10px) 50%;
   background-size: 5px 5px;
   background-repeat: no-repeat;
 }
@@ -248,7 +251,9 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  transition: border-color var(--mm-duration-fast) ease, background var(--mm-duration-fast) ease;
+  transition:
+    border-color var(--mm-duration-fast) ease,
+    background var(--mm-duration-fast) ease;
 }
 
 .columnOver {
@@ -293,7 +298,9 @@
   flex-direction: column;
   gap: 6px;
   cursor: grab;
-  transition: border-color var(--mm-duration-fast) ease, box-shadow var(--mm-duration-fast) ease;
+  transition:
+    border-color var(--mm-duration-fast) ease,
+    box-shadow var(--mm-duration-fast) ease;
 }
 
 .card:hover {
@@ -347,10 +354,22 @@
   white-space: nowrap;
 }
 
-.chipLow { background: var(--mm-surface-3); color: var(--mm-muted); }
-.chipMedium { background: var(--mm-info-soft); color: var(--mm-info); }
-.chipHigh { background: var(--mm-warn-soft); color: var(--mm-warn); }
-.chipCritical { background: var(--mm-danger-soft); color: var(--mm-danger); }
+.chipLow {
+  background: var(--mm-surface-3);
+  color: var(--mm-muted);
+}
+.chipMedium {
+  background: var(--mm-info-soft);
+  color: var(--mm-info);
+}
+.chipHigh {
+  background: var(--mm-warn-soft);
+  color: var(--mm-warn);
+}
+.chipCritical {
+  background: var(--mm-danger-soft);
+  color: var(--mm-danger);
+}
 
 .due {
   margin-left: auto;
@@ -564,9 +583,15 @@
   font-weight: 600;
 }
 
-.healthGood { color: var(--mm-accent); }
-.healthWatch { color: var(--mm-warn); }
-.healthRisk { color: var(--mm-danger); }
+.healthGood {
+  color: var(--mm-accent);
+}
+.healthWatch {
+  color: var(--mm-warn);
+}
+.healthRisk {
+  color: var(--mm-danger);
+}
 
 .workloadRow {
   display: grid;

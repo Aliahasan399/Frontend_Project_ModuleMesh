@@ -43,7 +43,10 @@ const DEFAULT_TIMEOUT_MS = 15_000;
 function toErrorCode(error: unknown): { code: RemoteLoadErrorCode; details: string } {
   const message = error instanceof Error ? error.message : String(error);
   const lower = message.toLowerCase();
-  if (lower.includes('does not exist in container') || lower.includes('module') && lower.includes('not exist')) {
+  if (
+    lower.includes('does not exist in container') ||
+    (lower.includes('module') && lower.includes('not exist'))
+  ) {
     return { code: 'MISSING_MODULE', details: message };
   }
   if (lower.includes('timeout') || lower.includes('timed out')) {
@@ -52,7 +55,11 @@ function toErrorCode(error: unknown): { code: RemoteLoadErrorCode; details: stri
   return { code: 'LOAD_FAILED', details: message };
 }
 
-function describeError(code: RemoteLoadErrorCode, remote: RemoteConfig, details?: string): RemoteLoadError {
+function describeError(
+  code: RemoteLoadErrorCode,
+  remote: RemoteConfig,
+  details?: string,
+): RemoteLoadError {
   switch (code) {
     case 'DISABLED':
       return {
@@ -66,7 +73,8 @@ function describeError(code: RemoteLoadErrorCode, remote: RemoteConfig, details?
       return {
         code,
         message: `${remote.displayName} points at an origin that has not been trusted.`,
-        details: 'Enable "trusted origin" for this remote in the registry after reviewing where its code comes from.',
+        details:
+          'Enable "trusted origin" for this remote in the registry after reviewing where its code comes from.',
         retryable: false,
         simulated: false,
       };
@@ -90,7 +98,8 @@ function describeError(code: RemoteLoadErrorCode, remote: RemoteConfig, details?
       return {
         code,
         message: `Simulated: ${remote.displayName} has an invalid remote entry.`,
-        details: 'This failure was produced by a playground scenario. The real entry was never fetched.',
+        details:
+          'This failure was produced by a playground scenario. The real entry was never fetched.',
         retryable: true,
         simulated: true,
       };
@@ -263,7 +272,8 @@ export class ModuleFederationManager implements FederationManager {
     // registered + loaded remote is not re-registered unless the entry actually changed
     // or the caller explicitly asked for a fresh registration.
     const entryChanged = this.registeredEntries.get(config.id) !== config.entry;
-    const alreadyRegistered = previous.status !== 'not-registered' && previous.status !== 'disabled';
+    const alreadyRegistered =
+      previous.status !== 'not-registered' && previous.status !== 'disabled';
     if (!alreadyRegistered || entryChanged) {
       await this.adapter.registerRemote(registration, {
         force: alreadyRegistered,
@@ -285,7 +295,11 @@ export class ModuleFederationManager implements FederationManager {
   // Loading
   // ---------------------------------------------------------------------------
 
-  async loadRemote(id: string, moduleName: string, options: LoadRequestOptions = {}): Promise<void> {
+  async loadRemote(
+    id: string,
+    moduleName: string,
+    options: LoadRequestOptions = {},
+  ): Promise<void> {
     const config = this.configs.get(id);
     const scenario = options.scenario ?? 'none';
     const generation = this.snapshotOf(id).generation + 1;
@@ -318,7 +332,13 @@ export class ModuleFederationManager implements FederationManager {
     };
 
     if (!config) {
-      fail(describeError('INVALID_CONFIG', { displayName: id, id } as RemoteConfig, 'The remote has not been registered.'));
+      fail(
+        describeError(
+          'INVALID_CONFIG',
+          { displayName: id, id } as RemoteConfig,
+          'The remote has not been registered.',
+        ),
+      );
       return;
     }
     if (!config.enabled || scenario === 'disabled') {
@@ -386,7 +406,11 @@ export class ModuleFederationManager implements FederationManager {
     if (result.error) {
       const code = result.timedOut ? 'TIMEOUT' : toErrorCode(result.error).code;
       fail({
-        ...describeError(code, config, result.error instanceof Error ? result.error.message : String(result.error)),
+        ...describeError(
+          code,
+          config,
+          result.error instanceof Error ? result.error.message : String(result.error),
+        ),
         ...(result.timedOut ? { simulated: false } : {}),
       });
       return;
@@ -421,7 +445,11 @@ export class ModuleFederationManager implements FederationManager {
     this.measurements.splice(200);
   }
 
-  async retryRemote(id: string, moduleName: string, options: LoadRequestOptions = {}): Promise<void> {
+  async retryRemote(
+    id: string,
+    moduleName: string,
+    options: LoadRequestOptions = {},
+  ): Promise<void> {
     const config = this.configs.get(id);
     if (!config) return;
     // A retry after a failed registration re-registers first; `force` is safe because the
@@ -508,7 +536,9 @@ export class ModuleFederationManager implements FederationManager {
     config: RemoteConfig,
   ): { component: RemoteModulePropsComponent } | { error: RemoteLoadError } {
     if (value === null || value === undefined) {
-      return { error: describeError('MISSING_MODULE', config, `The remote did not return ${moduleName}.`) };
+      return {
+        error: describeError('MISSING_MODULE', config, `The remote did not return ${moduleName}.`),
+      };
     }
     const record = value as Record<string, unknown>;
     const candidate = record.default ?? record;

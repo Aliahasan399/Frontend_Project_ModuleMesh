@@ -78,8 +78,18 @@ interface WorkspaceStore extends WorkspaceData {
   reset: () => void;
 }
 
-function logActivity(activity: WorkspaceData['activity'], message: string): WorkspaceData['activity'] {
-  return [{ id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, message, at: new Date().toISOString() }, ...activity].slice(0, 40);
+function logActivity(
+  activity: WorkspaceData['activity'],
+  message: string,
+): WorkspaceData['activity'] {
+  return [
+    {
+      id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      message,
+      at: new Date().toISOString(),
+    },
+    ...activity,
+  ].slice(0, 40);
 }
 
 const STATUS_LABEL: Record<TaskStatus, string> = {
@@ -108,7 +118,10 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => {
         updatedAt: now,
       };
       const tasks = [task, ...get().tasks];
-      const activity = logActivity(get().activity, `Created “${task.title}” in ${STATUS_LABEL[task.status]}`);
+      const activity = logActivity(
+        get().activity,
+        `Created “${task.title}” in ${STATUS_LABEL[task.status]}`,
+      );
       commit({ tasks, activity });
       return task;
     },
@@ -119,9 +132,13 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => {
       const tasks = get().tasks.map((task) =>
         task.id === id ? { ...task, ...patch, updatedAt: new Date().toISOString() } : task,
       );
-      const activity = patch.status && patch.status !== existing.status
-        ? logActivity(get().activity, `Moved “${patch.title ?? existing.title}” to ${STATUS_LABEL[patch.status]}`)
-        : get().activity;
+      const activity =
+        patch.status && patch.status !== existing.status
+          ? logActivity(
+              get().activity,
+              `Moved “${patch.title ?? existing.title}” to ${STATUS_LABEL[patch.status]}`,
+            )
+          : get().activity;
       commit({ tasks, activity });
     },
 
@@ -131,13 +148,18 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => {
       const tasks = get().tasks.map((task) =>
         task.id === id ? { ...task, status, updatedAt: new Date().toISOString() } : task,
       );
-      const activity = logActivity(get().activity, `Moved “${existing.title}” to ${STATUS_LABEL[status]}`);
+      const activity = logActivity(
+        get().activity,
+        `Moved “${existing.title}” to ${STATUS_LABEL[status]}`,
+      );
       commit({ tasks, activity });
     },
 
     toggleArchive(id) {
       const tasks = get().tasks.map((task) =>
-        task.id === id ? { ...task, archived: !task.archived, updatedAt: new Date().toISOString() } : task,
+        task.id === id
+          ? { ...task, archived: !task.archived, updatedAt: new Date().toISOString() }
+          : task,
       );
       commit({ tasks, activity: get().activity });
     },

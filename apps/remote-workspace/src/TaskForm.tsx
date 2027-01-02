@@ -55,7 +55,7 @@ export function TaskForm({
   // first project at render time instead of syncing state from an effect.
   const effectiveProjectId = projects.some((project) => project.id === values.projectId)
     ? values.projectId
-    : projects[0]?.id ?? '';
+    : (projects[0]?.id ?? '');
 
   const set = <K extends keyof TaskFormValues>(key: K, value: TaskFormValues[K]): void => {
     setValues((current) => ({ ...current, [key]: value }));
@@ -64,7 +64,8 @@ export function TaskForm({
   const handleSubmit = (event: FormEvent): void => {
     event.preventDefault();
     const nextErrors: Record<string, string> = {};
-    if (values.title.trim().length < 3) nextErrors.title = 'Enter a title of at least 3 characters.';
+    if (values.title.trim().length < 3)
+      nextErrors.title = 'Enter a title of at least 3 characters.';
     if (!effectiveProjectId) nextErrors.projectId = 'Choose a project.';
     if (!values.dueDate) nextErrors.dueDate = 'Pick a due date.';
     setErrors(nextErrors);
@@ -203,7 +204,10 @@ export function TaskForm({
         ) : null}
       </div>
 
-      <div className={`${styles.actions} ${styles.formFull}`} style={{ justifyContent: 'flex-end' }}>
+      <div
+        className={`${styles.actions} ${styles.formFull}`}
+        style={{ justifyContent: 'flex-end' }}
+      >
         <button type="button" className={styles.btn} onClick={onCancel}>
           Cancel
         </button>

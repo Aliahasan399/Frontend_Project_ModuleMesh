@@ -25,8 +25,7 @@ export function loadRegistry(): RemoteConfig[] {
 }
 
 export type ImportResult =
-  | { ok: true; remotes: RemoteConfig[]; count: number }
-  | { ok: false; error: string };
+  { ok: true; remotes: RemoteConfig[]; count: number } | { ok: false; error: string };
 
 /**
  * Parse an imported registry document. The input is treated as data only: it is validated
@@ -53,7 +52,8 @@ export function parseRegistryImport(text: string): ImportResult {
   const names = new Set<string>();
   for (const remote of parsed.data.remotes) {
     if (ids.has(remote.id)) return { ok: false, error: `Duplicate remote id "${remote.id}".` };
-    if (names.has(remote.name)) return { ok: false, error: `Duplicate federation name "${remote.name}".` };
+    if (names.has(remote.name))
+      return { ok: false, error: `Duplicate federation name "${remote.name}".` };
     ids.add(remote.id);
     names.add(remote.name);
   }

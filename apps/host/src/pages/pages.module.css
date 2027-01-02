@@ -46,7 +46,9 @@
   border: 1px solid var(--mm-border);
   border-radius: var(--mm-radius-md);
   min-width: 0;
-  transition: border-color var(--mm-duration-fast) ease, transform var(--mm-duration-fast) ease;
+  transition:
+    border-color var(--mm-duration-fast) ease,
+    transform var(--mm-duration-fast) ease;
 }
 
 a.stat:hover {

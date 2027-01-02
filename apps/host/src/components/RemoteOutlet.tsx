@@ -43,8 +43,12 @@ export function FailurePanel({
           <h2 className={styles.title}>{error.message}</h2>
           <p className={styles.meta}>
             <code>{error.code}</code>
-            {error.simulated ? <span className={styles.tagSimulated}>Simulated scenario</span> : null}
-            {!error.simulated && error.retryable ? <span className={styles.tagRetry}>Retryable</span> : null}
+            {error.simulated ? (
+              <span className={styles.tagSimulated}>Simulated scenario</span>
+            ) : null}
+            {!error.simulated && error.retryable ? (
+              <span className={styles.tagRetry}>Retryable</span>
+            ) : null}
             <span className={styles.owner}>Owner: {remote.owner}</span>
           </p>
         </div>
@@ -54,7 +58,10 @@ export function FailurePanel({
         <Button variant="primary" onClick={onRetry} disabled={busy} icon={<RefreshCw size={14} />}>
           {busy ? 'Retrying…' : 'Retry load'}
         </Button>
-        <Button onClick={() => navigate(`/diagnostics?remote=${remote.id}`)} icon={<Wrench size={14} />}>
+        <Button
+          onClick={() => navigate(`/diagnostics?remote=${remote.id}`)}
+          icon={<Wrench size={14} />}
+        >
           Open diagnostics
         </Button>
       </div>
@@ -131,7 +138,12 @@ export function RemoteOutlet({ remote, moduleName, routePath }: RemoteOutletProp
     const status = federationManager.getRemoteStatus(remote.id).status;
     if (status === 'loaded' && scenario === 'none') return;
 
-    if (scenario !== 'none' || status === 'not-registered' || status === 'disabled' || status === 'registered') {
+    if (
+      scenario !== 'none' ||
+      status === 'not-registered' ||
+      status === 'disabled' ||
+      status === 'registered'
+    ) {
       void load('load');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -164,8 +176,8 @@ export function RemoteOutlet({ remote, moduleName, routePath }: RemoteOutletProp
           <div>
             <h2 className={styles.title}>{remote.displayName} is disabled</h2>
             <p className={styles.details}>
-              Enable it in the Application Registry to load it again. Disabled remotes are never registered
-              with the federation runtime.
+              Enable it in the Application Registry to load it again. Disabled remotes are never
+              registered with the federation runtime.
             </p>
             <div className={styles.actions}>
               <Button onClick={() => navigate('/registry')}>Open registry</Button>
@@ -177,7 +189,14 @@ export function RemoteOutlet({ remote, moduleName, routePath }: RemoteOutletProp
   }
 
   if (snapshot.status === 'failed' && snapshot.error) {
-    return <FailurePanel remote={remote} error={snapshot.error} busy={false} onRetry={() => void load('retry')} />;
+    return (
+      <FailurePanel
+        remote={remote}
+        error={snapshot.error}
+        busy={false}
+        onRetry={() => void load('retry')}
+      />
+    );
   }
 
   if (snapshot.status !== 'loaded' || !snapshot.module) {
@@ -202,4 +221,3 @@ export function RemoteOutlet({ remote, moduleName, routePath }: RemoteOutletProp
     </RemoteBoundary>
   );
 }
-

@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import type { LoadMeasurement, RemoteModulePropsComponent, RemoteStatus, RuntimeScenario } from './domain';
+import type {
+  LoadMeasurement,
+  RemoteModulePropsComponent,
+  RemoteStatus,
+  RuntimeScenario,
+} from './domain';
 
 export const environmentSchema = z.enum(['local', 'staging', 'production']);
 export const semverSchema = z
@@ -129,4 +134,5 @@ export interface FederationManager {
 export type Measurement = LoadMeasurement;
 
 /** Anything that can be persisted as JSON. Used by the safe storage helpers. */
-export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
+export type JsonValue =
+  string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };

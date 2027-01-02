@@ -117,13 +117,7 @@ export interface RemoteModule {
 export type RemoteModulePropsComponent = (props: RemoteModuleProps) => unknown;
 
 export type RemoteStatus =
-  | 'not-registered'
-  | 'registered'
-  | 'loading'
-  | 'loaded'
-  | 'failed'
-  | 'unavailable'
-  | 'disabled';
+  'not-registered' | 'registered' | 'loading' | 'loaded' | 'failed' | 'unavailable' | 'disabled';
 
 export interface LoadMeasurement {
   id: string;

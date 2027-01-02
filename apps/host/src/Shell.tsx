@@ -25,13 +25,22 @@ import {
   Waypoints,
   X,
 } from 'lucide-react';
-import { navigation, navGroups, isNavActive, type NavIcon, type NavItem } from './config/navigation';
+import {
+  navigation,
+  navGroups,
+  isNavActive,
+  type NavIcon,
+  type NavItem,
+} from './config/navigation';
 import { useSettingsStore } from './stores/settings';
 import { useRegistryStore } from './stores/registry';
 import { CommandPalette } from './components/CommandPalette';
 import styles from './Shell.module.css';
 
-const icons: Record<NavIcon, ComponentType<{ size?: number; 'aria-hidden'?: boolean | 'true' | 'false' }>> = {
+const icons: Record<
+  NavIcon,
+  ComponentType<{ size?: number; 'aria-hidden'?: boolean | 'true' | 'false' }>
+> = {
   LayoutDashboard,
   FolderKanban,
   Siren,
@@ -68,7 +77,9 @@ function SidebarNav({ onNavigate, collapsed }: { onNavigate?: () => void; collap
                       onClick={onNavigate}
                       title={collapsed ? item.label : undefined}
                       className={({ isActive }) =>
-                        [styles.navLink, isActive ? styles['navLink-active'] : ''].filter(Boolean).join(' ')
+                        [styles.navLink, isActive ? styles['navLink-active'] : '']
+                          .filter(Boolean)
+                          .join(' ')
                       }
                     >
                       <Icon size={16} aria-hidden="true" />
@@ -118,7 +129,9 @@ export function Shell() {
   const enabled = remotes.filter((remote) => remote.enabled).length;
 
   return (
-    <div className={[styles.app, collapsed ? styles['app-collapsed'] : ''].filter(Boolean).join(' ')}>
+    <div
+      className={[styles.app, collapsed ? styles['app-collapsed'] : ''].filter(Boolean).join(' ')}
+    >
       <a className="mm-skip-link" href="#main-content">
         Skip to main content
       </a>
@@ -158,24 +171,44 @@ export function Shell() {
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
-            {collapsed ? <ChevronRight size={16} aria-hidden="true" /> : <ChevronLeft size={16} aria-hidden="true" />}
+            {collapsed ? (
+              <ChevronRight size={16} aria-hidden="true" />
+            ) : (
+              <ChevronLeft size={16} aria-hidden="true" />
+            )}
             {!collapsed ? <span>Collapse</span> : null}
           </button>
         </div>
       </aside>
 
       {mobileNavOpen ? (
-        <div className={styles.mobileDrawer} role="dialog" aria-modal="true" aria-label="Navigation">
+        <div
+          className={styles.mobileDrawer}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation"
+        >
           <div className={styles.mobileDrawerHead}>
             <span className={styles.brandName}>ModuleMesh</span>
-            <button type="button" className={styles.iconOnly} onClick={() => setMobileNavOpen(false)} aria-label="Close navigation">
+            <button
+              type="button"
+              className={styles.iconOnly}
+              onClick={() => setMobileNavOpen(false)}
+              aria-label="Close navigation"
+            >
               <X size={18} aria-hidden="true" />
             </button>
           </div>
           <SidebarNav collapsed={false} onNavigate={() => setMobileNavOpen(false)} />
         </div>
       ) : null}
-      {mobileNavOpen ? <div className={styles.mobileBackdrop} onClick={() => setMobileNavOpen(false)} role="presentation" /> : null}
+      {mobileNavOpen ? (
+        <div
+          className={styles.mobileBackdrop}
+          onClick={() => setMobileNavOpen(false)}
+          role="presentation"
+        />
+      ) : null}
 
       <div className={styles.mainColumn}>
         <header className={styles.topbar}>
@@ -202,7 +235,11 @@ export function Shell() {
           </div>
 
           <div className={styles.topbarRight}>
-            <button type="button" className={styles.searchTrigger} onClick={() => setPaletteOpen(true)}>
+            <button
+              type="button"
+              className={styles.searchTrigger}
+              onClick={() => setPaletteOpen(true)}
+            >
               <Search size={14} aria-hidden="true" />
               <span className={styles.searchTriggerText}>Search pages, apps, actions…</span>
               <span className={styles.searchTriggerKey}>
@@ -216,7 +253,11 @@ export function Shell() {
               aria-label={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} theme`}
               title={`Theme: ${theme}`}
             >
-              {resolvedTheme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+              {resolvedTheme === 'dark' ? (
+                <Sun size={16} aria-hidden="true" />
+              ) : (
+                <Moon size={16} aria-hidden="true" />
+              )}
             </button>
           </div>
         </header>

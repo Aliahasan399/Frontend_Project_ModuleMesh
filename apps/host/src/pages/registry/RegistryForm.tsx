@@ -42,13 +42,19 @@ export function RegistryForm({
     });
   };
 
-  const parseList = (value: string): string[] => value.split(/[,\n]/).map((item) => item.trim()).filter(Boolean);
+  const parseList = (value: string): string[] =>
+    value
+      .split(/[,\n]/)
+      .map((item) => item.trim())
+      .filter(Boolean);
 
   const handleSubmit = (event: FormEvent): void => {
     event.preventDefault();
     const nextErrors: Record<string, string> = {};
-    if (existingIds.includes(form.id) && (isNew || form.id !== initial.id)) nextErrors.id = 'This id is already used by another remote.';
-    if (existingNames.includes(form.name) && (isNew || form.name !== initial.name)) nextErrors.name = 'This federation name is already used by another remote.';
+    if (existingIds.includes(form.id) && (isNew || form.id !== initial.id))
+      nextErrors.id = 'This id is already used by another remote.';
+    if (existingNames.includes(form.name) && (isNew || form.name !== initial.name))
+      nextErrors.name = 'This federation name is already used by another remote.';
 
     const parsed = remoteConfigSchema.safeParse(form);
     if (!parsed.success) {
@@ -81,25 +87,55 @@ export function RegistryForm({
       ) : null}
 
       <div className={styles.row2}>
-        <Field label="Registry id" hint="Lowercase letters, numbers and hyphens. Stable local key." error={errors.id} required>
-          <Input value={form.id} onChange={(event) => set('id', event.target.value)} placeholder="workspace" />
+        <Field
+          label="Registry id"
+          hint="Lowercase letters, numbers and hyphens. Stable local key."
+          error={errors.id}
+          required
+        >
+          <Input
+            value={form.id}
+            onChange={(event) => set('id', event.target.value)}
+            placeholder="workspace"
+          />
         </Field>
-        <Field label="Federation name" hint="Must match `name` in the remote's federation config." error={errors.name} required>
-          <Input value={form.name} onChange={(event) => set('name', event.target.value)} placeholder="remote_workspace" />
+        <Field
+          label="Federation name"
+          hint="Must match `name` in the remote's federation config."
+          error={errors.name}
+          required
+        >
+          <Input
+            value={form.name}
+            onChange={(event) => set('name', event.target.value)}
+            placeholder="remote_workspace"
+          />
         </Field>
       </div>
 
       <div className={styles.row2}>
         <Field label="Display name" error={errors.displayName} required>
-          <Input value={form.displayName} onChange={(event) => set('displayName', event.target.value)} placeholder="Workspace Hub" />
+          <Input
+            value={form.displayName}
+            onChange={(event) => set('displayName', event.target.value)}
+            placeholder="Workspace Hub"
+          />
         </Field>
         <Field label="Version" hint="Semantic version metadata." error={errors.version} required>
-          <Input value={form.version} onChange={(event) => set('version', event.target.value)} placeholder="1.0.0" />
+          <Input
+            value={form.version}
+            onChange={(event) => set('version', event.target.value)}
+            placeholder="1.0.0"
+          />
         </Field>
       </div>
 
       <Field label="Description" error={errors.description}>
-        <Textarea value={form.description} onChange={(event) => set('description', event.target.value)} maxLength={280} />
+        <Textarea
+          value={form.description}
+          onChange={(event) => set('description', event.target.value)}
+          maxLength={280}
+        />
       </Field>
 
       <Field
@@ -108,14 +144,18 @@ export function RegistryForm({
         error={errors.entry}
         required
       >
-        <Input value={form.entry} onChange={(event) => set('entry', event.target.value)} placeholder="http://localhost:5001/mf-manifest.json" />
+        <Input
+          value={form.entry}
+          onChange={(event) => set('entry', event.target.value)}
+          placeholder="http://localhost:5001/mf-manifest.json"
+        />
       </Field>
 
       {externalOrigin && !originTrusted ? (
         <Alert tone="warn" icon={<ShieldIcon />} title="This origin is not trusted">
           <p>
-            Loading this entry executes its JavaScript inside the ModuleMesh page. Only continue if you own or have
-            reviewed this origin. CORS does not make a remote safe.
+            Loading this entry executes its JavaScript inside the ModuleMesh page. Only continue if
+            you own or have reviewed this origin. CORS does not make a remote safe.
           </p>
           {!showTrust ? (
             <Button size="sm" onClick={() => setShowTrust(true)}>
@@ -123,7 +163,11 @@ export function RegistryForm({
             </Button>
           ) : (
             <label className={styles.checkboxLabel}>
-              <input type="checkbox" checked={form.trusted} onChange={(event) => set('trusted', event.target.checked)} />
+              <input
+                type="checkbox"
+                checked={form.trusted}
+                onChange={(event) => set('trusted', event.target.checked)}
+              />
               <span>I reviewed this origin and trust its code to run in this browser page.</span>
             </label>
           )}
@@ -132,22 +176,37 @@ export function RegistryForm({
 
       <div className={styles.row3}>
         <Field label="Environment" error={errors.environment}>
-          <Select value={form.environment} onChange={(event) => set('environment', event.target.value as Environment)}>
+          <Select
+            value={form.environment}
+            onChange={(event) => set('environment', event.target.value as Environment)}
+          >
             <option value="local">local</option>
             <option value="staging">staging</option>
             <option value="production">production</option>
           </Select>
         </Field>
         <Field label="Build tool" error={errors.buildTool}>
-          <Input value={form.buildTool} onChange={(event) => set('buildTool', event.target.value)} />
+          <Input
+            value={form.buildTool}
+            onChange={(event) => set('buildTool', event.target.value)}
+          />
         </Field>
         <Field label="Owner team" error={errors.owner} required>
-          <Input value={form.owner} onChange={(event) => set('owner', event.target.value)} placeholder="Frontend Platform" />
+          <Input
+            value={form.owner}
+            onChange={(event) => set('owner', event.target.value)}
+            placeholder="Frontend Platform"
+          />
         </Field>
       </div>
 
       <div className={styles.row2}>
-        <Field label="Exposed modules" hint="Comma-separated, e.g. ./WorkspaceApp" error={errors.exposedModules} required>
+        <Field
+          label="Exposed modules"
+          hint="Comma-separated, e.g. ./WorkspaceApp"
+          error={errors.exposedModules}
+          required
+        >
           <Input
             value={form.exposedModules.join(', ')}
             onChange={(event) => set('exposedModules', parseList(event.target.value))}
@@ -165,24 +224,41 @@ export function RegistryForm({
 
       <div className={styles.row3}>
         <Field label="Bundle size (KB)" error={errors.bundleSizeKb}>
-          <Input type="number" min="0" value={form.bundleSizeKb} onChange={(event) => set('bundleSizeKb', Number(event.target.value))} />
+          <Input
+            type="number"
+            min="0"
+            value={form.bundleSizeKb}
+            onChange={(event) => set('bundleSizeKb', Number(event.target.value))}
+          />
         </Field>
         <Field label="Build duration (ms)" error={errors.buildDurationMs}>
-          <Input type="number" min="0" value={form.buildDurationMs} onChange={(event) => set('buildDurationMs', Number(event.target.value))} />
+          <Input
+            type="number"
+            min="0"
+            value={form.buildDurationMs}
+            onChange={(event) => set('buildDurationMs', Number(event.target.value))}
+          />
         </Field>
         <Field label="Last built at (ISO)" error={errors.lastBuiltAt}>
-          <Input value={form.lastBuiltAt} onChange={(event) => set('lastBuiltAt', event.target.value)} />
+          <Input
+            value={form.lastBuiltAt}
+            onChange={(event) => set('lastBuiltAt', event.target.value)}
+          />
         </Field>
       </div>
 
-      <Field label="Declared dependencies" hint="JSON object of package name to version. Only declared metadata is analysed.">
+      <Field
+        label="Declared dependencies"
+        hint="JSON object of package name to version. Only declared metadata is analysed."
+      >
         <Textarea
           rows={3}
           value={JSON.stringify(form.dependencies, null, 2)}
           onChange={(event) => {
             try {
               const parsed: unknown = JSON.parse(event.target.value);
-              if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) set('dependencies', parsed as Record<string, string>);
+              if (parsed && typeof parsed === 'object' && !Array.isArray(parsed))
+                set('dependencies', parsed as Record<string, string>);
               setErrors((current) => ({ ...current, dependencies: '' }));
             } catch {
               setErrors((current) => ({ ...current, dependencies: 'Enter valid JSON.' }));
@@ -190,17 +266,23 @@ export function RegistryForm({
           }}
           aria-invalid={Boolean(errors.dependencies)}
         />
-        {errors.dependencies ? <span className={styles.fieldError}>{errors.dependencies}</span> : null}
+        {errors.dependencies ? (
+          <span className={styles.fieldError}>{errors.dependencies}</span>
+        ) : null}
       </Field>
 
-      <Field label="Shared dependency declarations" hint={'JSON object, e.g. { "react": { "version": "19.3.1", "singleton": true } }'}>
+      <Field
+        label="Shared dependency declarations"
+        hint={'JSON object, e.g. { "react": { "version": "19.3.1", "singleton": true } }'}
+      >
         <Textarea
           rows={3}
           value={JSON.stringify(form.sharedDependencies, null, 2)}
           onChange={(event) => {
             try {
               const parsed: unknown = JSON.parse(event.target.value);
-              if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) set('sharedDependencies', parsed as RemoteConfig['sharedDependencies']);
+              if (parsed && typeof parsed === 'object' && !Array.isArray(parsed))
+                set('sharedDependencies', parsed as RemoteConfig['sharedDependencies']);
               setErrors((current) => ({ ...current, sharedDependencies: '' }));
             } catch {
               setErrors((current) => ({ ...current, sharedDependencies: 'Enter valid JSON.' }));
@@ -208,17 +290,27 @@ export function RegistryForm({
           }}
           aria-invalid={Boolean(errors.sharedDependencies)}
         />
-        {errors.sharedDependencies ? <span className={styles.fieldError}>{errors.sharedDependencies}</span> : null}
+        {errors.sharedDependencies ? (
+          <span className={styles.fieldError}>{errors.sharedDependencies}</span>
+        ) : null}
       </Field>
 
       <div className={styles.flags}>
         <label className={styles.checkboxLabel}>
-          <input type="checkbox" checked={form.enabled} onChange={(event) => set('enabled', event.target.checked)} />
+          <input
+            type="checkbox"
+            checked={form.enabled}
+            onChange={(event) => set('enabled', event.target.checked)}
+          />
           <span>Enabled — this remote may load from the host.</span>
         </label>
         {form.trusted ? (
           <label className={styles.checkboxLabel}>
-            <input type="checkbox" checked={form.trusted} onChange={(event) => set('trusted', event.target.checked)} />
+            <input
+              type="checkbox"
+              checked={form.trusted}
+              onChange={(event) => set('trusted', event.target.checked)}
+            />
             <span>Origin trust acknowledged.</span>
           </label>
         ) : null}

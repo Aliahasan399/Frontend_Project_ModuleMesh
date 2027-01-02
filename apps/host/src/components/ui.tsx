@@ -82,7 +82,9 @@ export function Field({ label, htmlFor, hint, error, required, children }: Field
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   function Input({ className, ...rest }, ref) {
-    return <input ref={ref} className={[styles.input, className].filter(Boolean).join(' ')} {...rest} />;
+    return (
+      <input ref={ref} className={[styles.input, className].filter(Boolean).join(' ')} {...rest} />
+    );
   },
 );
 
@@ -96,18 +98,19 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
   },
 );
 
-export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(
-  function Textarea({ className, rows = 3, ...rest }, ref) {
-    return (
-      <textarea
-        ref={ref}
-        rows={rows}
-        className={[styles.textarea, className].filter(Boolean).join(' ')}
-        {...rest}
-      />
-    );
-  },
-);
+export const Textarea = forwardRef<
+  HTMLTextAreaElement,
+  TextareaHTMLAttributes<HTMLTextAreaElement>
+>(function Textarea({ className, rows = 3, ...rest }, ref) {
+  return (
+    <textarea
+      ref={ref}
+      rows={rows}
+      className={[styles.textarea, className].filter(Boolean).join(' ')}
+      {...rest}
+    />
+  );
+});
 
 // ---------------------------------------------------------------------------
 // Card, Badge, PageHeader
@@ -229,7 +232,10 @@ export function Alert({
   icon?: ReactNode;
 }) {
   return (
-    <div className={[styles.alert, styles[`alert-${tone}`]].join(' ')} role={tone === 'danger' ? 'alert' : 'note'}>
+    <div
+      className={[styles.alert, styles[`alert-${tone}`]].join(' ')}
+      role={tone === 'danger' ? 'alert' : 'note'}
+    >
       {icon ? (
         <span className={styles['alert-icon']} aria-hidden="true">
           {icon}
@@ -308,7 +314,12 @@ export function Modal({
             <h2 id={titleId} className={styles['dialog-title']}>
               {title}
             </h2>
-            <button type="button" className={styles['icon-button']} onClick={onClose} aria-label="Close dialog">
+            <button
+              type="button"
+              className={styles['icon-button']}
+              onClick={onClose}
+              aria-label="Close dialog"
+            >
               <X size={18} aria-hidden="true" />
             </button>
           </header>
@@ -390,11 +401,15 @@ export function Tabs<T extends string>({
           type="button"
           role="tab"
           aria-selected={item.id === value}
-          className={[styles.tab, item.id === value ? styles['tab-active'] : ''].filter(Boolean).join(' ')}
+          className={[styles.tab, item.id === value ? styles['tab-active'] : '']
+            .filter(Boolean)
+            .join(' ')}
           onClick={() => onChange(item.id)}
         >
           {item.label}
-          {typeof item.count === 'number' ? <span className={styles['tab-count']}>{item.count}</span> : null}
+          {typeof item.count === 'number' ? (
+            <span className={styles['tab-count']}>{item.count}</span>
+          ) : null}
         </button>
       ))}
     </div>
@@ -457,9 +472,12 @@ export function Segmented<T extends string>({
 /** Inline spinner for buttons and loading bars. */
 export function Spinner({ size = 16, label }: { size?: number; label?: string }) {
   return (
-    <span className={styles['spinner']} style={{ width: size, height: size }} role={label ? 'status' : undefined}>
+    <span
+      className={styles['spinner']}
+      style={{ width: size, height: size }}
+      role={label ? 'status' : undefined}
+    >
       {label ? <span className="mm-visually-hidden">{label}</span> : null}
     </span>
   );
 }
-

@@ -63,7 +63,13 @@ export function LineChart({
               stroke="var(--mm-border)"
               strokeWidth="1"
             />
-            <text x={padding.left - 6} y={y(tick) + 4} textAnchor="end" fontSize="10" fill="var(--mm-faint)">
+            <text
+              x={padding.left - 6}
+              y={y(tick) + 4}
+              textAnchor="end"
+              fontSize="10"
+              fill="var(--mm-faint)"
+            >
               {series[0]!.format(tick)}
             </text>
           </g>
@@ -104,7 +110,11 @@ export function LineChart({
       <figcaption className={styles.legend}>
         {series.map((item) => (
           <span key={item.key} className={styles.legendItem}>
-            <span className={styles.legendSwatch} style={{ background: item.color }} aria-hidden="true" />
+            <span
+              className={styles.legendSwatch}
+              style={{ background: item.color }}
+              aria-hidden="true"
+            />
             {item.label}
           </span>
         ))}
@@ -146,18 +156,39 @@ export function BarList({
   );
 }
 
-export function Sparkline({ values, color = 'var(--mm-accent)' }: { values: number[]; color?: string }) {
+export function Sparkline({
+  values,
+  color = 'var(--mm-accent)',
+}: {
+  values: number[];
+  color?: string;
+}) {
   if (values.length < 2) return null;
   const max = Math.max(...values);
   const min = Math.min(...values);
   const span = max - min || 1;
   const points = values
-    .map((value, index) => `${(index / (values.length - 1)) * 100},${24 - ((value - min) / span) * 22}`)
+    .map(
+      (value, index) =>
+        `${(index / (values.length - 1)) * 100},${24 - ((value - min) / span) * 22}`,
+    )
     .join(' ');
   return (
-    <svg viewBox="0 0 100 24" preserveAspectRatio="none" width="64" height="18" aria-hidden="true" focusable="false">
-      <polyline points={points} fill="none" stroke={color} strokeWidth="2" vectorEffect="non-scaling-stroke" />
+    <svg
+      viewBox="0 0 100 24"
+      preserveAspectRatio="none"
+      width="64"
+      height="18"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <polyline
+        points={points}
+        fill="none"
+        stroke={color}
+        strokeWidth="2"
+        vectorEffect="non-scaling-stroke"
+      />
     </svg>
   );
 }
-

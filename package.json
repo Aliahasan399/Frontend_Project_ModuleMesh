@@ -4,7 +4,9 @@
   "version": "1.0.0",
   "type": "module",
   "packageManager": "pnpm@11.9.0",
-  "engines": { "node": ">=20.19.0" },
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "pnpm --filter @modulemesh/host dev",
     "dev:remotes": "pnpm --filter './apps/remote-*' --parallel dev",

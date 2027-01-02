@@ -1,5 +1,13 @@
 import { useState, type DragEvent } from 'react';
-import { AlertTriangle, Archive, ArchiveRestore, CalendarDays, Pencil, Plus, Trash2 } from 'lucide-react';
+import {
+  AlertTriangle,
+  Archive,
+  ArchiveRestore,
+  CalendarDays,
+  Pencil,
+  Plus,
+  Trash2,
+} from 'lucide-react';
 import type { Project, Task, TaskStatus } from '@modulemesh/contracts';
 import { STATUS_COLUMNS, formatDate, isOverdue } from './format';
 import styles from './styles.module.css';
@@ -22,8 +30,15 @@ export function PriorityChip({ priority }: { priority: Task['priority'] }) {
 export function DueBadge({ task }: { task: Task }) {
   const overdue = isOverdue(task.dueDate, task.status);
   return (
-    <span className={`${styles.due} ${overdue ? styles.dueOverdue : ''}`.trim()} title={overdue ? 'Overdue' : 'Due date'}>
-      {overdue ? <AlertTriangle size={11} aria-hidden="true" /> : <CalendarDays size={11} aria-hidden="true" />}
+    <span
+      className={`${styles.due} ${overdue ? styles.dueOverdue : ''}`.trim()}
+      title={overdue ? 'Overdue' : 'Due date'}
+    >
+      {overdue ? (
+        <AlertTriangle size={11} aria-hidden="true" />
+      ) : (
+        <CalendarDays size={11} aria-hidden="true" />
+      )}
       {formatDate(task.dueDate)}
       {overdue ? <span className={styles.srOnly}>(overdue)</span> : null}
     </span>
@@ -51,7 +66,8 @@ export function TaskBoard({
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [overColumn, setOverColumn] = useState<TaskStatus | null>(null);
 
-  const projectName = (id: string): string => projects.find((project) => project.id === id)?.name ?? 'Unknown project';
+  const projectName = (id: string): string =>
+    projects.find((project) => project.id === id)?.name ?? 'Unknown project';
 
   const handleDragStart = (event: DragEvent<HTMLElement>, task: Task): void => {
     setDraggingId(task.id);
@@ -82,7 +98,8 @@ export function TaskBoard({
               if (overColumn !== column.id) setOverColumn(column.id);
             }}
             onDragLeave={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOverColumn(null);
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+                setOverColumn(null);
             }}
             onDrop={(event) => handleDrop(event, column.id)}
           >
@@ -121,7 +138,12 @@ export function TaskBoard({
                     <span className={styles.chip}>{task.assignee}</span>
                   </div>
                   <div className={styles.cardActions}>
-                    <button type="button" className={styles.miniBtn} onClick={() => onEdit(task)} aria-label={`Edit ${task.title}`}>
+                    <button
+                      type="button"
+                      className={styles.miniBtn}
+                      onClick={() => onEdit(task)}
+                      aria-label={`Edit ${task.title}`}
+                    >
                       <Pencil size={12} aria-hidden="true" /> Edit
                     </button>
                     <label className={styles.srOnly} htmlFor={`move-${task.id}`}>
@@ -146,7 +168,11 @@ export function TaskBoard({
                       onClick={() => onArchive(task)}
                       aria-label={task.archived ? `Restore ${task.title}` : `Archive ${task.title}`}
                     >
-                      {task.archived ? <ArchiveRestore size={12} aria-hidden="true" /> : <Archive size={12} aria-hidden="true" />}
+                      {task.archived ? (
+                        <ArchiveRestore size={12} aria-hidden="true" />
+                      ) : (
+                        <Archive size={12} aria-hidden="true" />
+                      )}
                       {task.archived ? 'Restore' : 'Archive'}
                     </button>
                     <button

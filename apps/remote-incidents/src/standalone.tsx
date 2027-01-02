@@ -11,7 +11,8 @@ const container = document.getElementById('root');
 if (!container) throw new Error('Incident Desk root element is missing');
 
 const requested = new URLSearchParams(window.location.search).get('theme');
-document.documentElement.dataset.theme = requested === 'light' || requested === 'dark' ? requested : 'dark';
+document.documentElement.dataset.theme =
+  requested === 'light' || requested === 'dark' ? requested : 'dark';
 
 createRoot(container).render(
   <StrictMode>

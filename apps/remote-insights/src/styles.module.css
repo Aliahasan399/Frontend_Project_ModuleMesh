@@ -166,8 +166,12 @@
   color: var(--mm-muted);
 }
 
-.deltaGood { color: var(--mm-accent); }
-.deltaBad { color: var(--mm-danger); }
+.deltaGood {
+  color: var(--mm-accent);
+}
+.deltaBad {
+  color: var(--mm-danger);
+}
 
 .grid2 {
   display: grid;
@@ -333,11 +337,26 @@
   letter-spacing: 0.02em;
 }
 
-.ok { background: var(--mm-accent-soft); color: var(--mm-accent); }
-.fail { background: var(--mm-danger-soft); color: var(--mm-danger); }
-.envLocal { background: var(--mm-surface-3); color: var(--mm-muted); }
-.envStaging { background: var(--mm-info-soft); color: var(--mm-info); }
-.envProduction { background: var(--mm-violet-soft); color: var(--mm-violet); }
+.ok {
+  background: var(--mm-accent-soft);
+  color: var(--mm-accent);
+}
+.fail {
+  background: var(--mm-danger-soft);
+  color: var(--mm-danger);
+}
+.envLocal {
+  background: var(--mm-surface-3);
+  color: var(--mm-muted);
+}
+.envStaging {
+  background: var(--mm-info-soft);
+  color: var(--mm-info);
+}
+.envProduction {
+  background: var(--mm-violet-soft);
+  color: var(--mm-violet);
+}
 
 .note {
   font-size: 12px;

@@ -125,7 +125,10 @@ interface IncidentStore {
   addNote: (id: string, author: string, text: string) => void;
   setStatus: (id: string, status: IncidentStatus, author: string, note?: string) => void;
   resolveIncident: (id: string, author: string, resolution: string) => void;
-  updateIncident: (id: string, patch: Partial<Pick<Incident, 'severity' | 'assignee' | 'service' | 'runbook'>>) => void;
+  updateIncident: (
+    id: string,
+    patch: Partial<Pick<Incident, 'severity' | 'assignee' | 'service' | 'runbook'>>,
+  ) => void;
   deleteIncident: (id: string) => void;
   reset: () => void;
 }
@@ -157,7 +160,13 @@ export const useIncidentStore = create<IncidentStore>((set, get) => {
         createdAt: now,
         updatedAt: now,
         timeline: [
-          { id: `u-${Date.now()}`, at: now, author: draft.assignee, kind: 'note', text: `Incident created. ${draft.summary}` },
+          {
+            id: `u-${Date.now()}`,
+            at: now,
+            author: draft.assignee,
+            kind: 'note',
+            text: `Incident created. ${draft.summary}`,
+          },
         ],
       };
       commit([incident, ...get().incidents]);
@@ -170,7 +179,16 @@ export const useIncidentStore = create<IncidentStore>((set, get) => {
           ? {
               ...incident,
               updatedAt: new Date().toISOString(),
-              timeline: [...incident.timeline, { id: `u-${Date.now()}`, at: new Date().toISOString(), author, kind: 'note' as const, text }],
+              timeline: [
+                ...incident.timeline,
+                {
+                  id: `u-${Date.now()}`,
+                  at: new Date().toISOString(),
+                  author,
+                  kind: 'note' as const,
+                  text,
+                },
+              ],
             }
           : incident,
       );
@@ -212,7 +230,13 @@ export const useIncidentStore = create<IncidentStore>((set, get) => {
               updatedAt: now,
               timeline: [
                 ...incident.timeline,
-                { id: `u-${Date.now()}`, at: now, author, kind: 'resolution' as const, text: resolution },
+                {
+                  id: `u-${Date.now()}`,
+                  at: now,
+                  author,
+                  kind: 'resolution' as const,
+                  text: resolution,
+                },
               ],
             }
           : incident,
@@ -222,7 +246,9 @@ export const useIncidentStore = create<IncidentStore>((set, get) => {
 
     updateIncident(id, patch) {
       const incidents = get().incidents.map((incident) =>
-        incident.id === id ? { ...incident, ...patch, updatedAt: new Date().toISOString() } : incident,
+        incident.id === id
+          ? { ...incident, ...patch, updatedAt: new Date().toISOString() }
+          : incident,
       );
       commit(incidents);
     },

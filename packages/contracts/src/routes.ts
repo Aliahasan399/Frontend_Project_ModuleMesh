@@ -62,10 +62,7 @@ export function detectRouteConflicts(remotes: RemoteConfig[]): RouteConflict[] {
 
     const namespace = namespaceOfRemote(remote);
     if (namespace === '/') continue;
-    namespaceOwners.set(namespace, [
-      ...(namespaceOwners.get(namespace) ?? []),
-      remote.displayName,
-    ]);
+    namespaceOwners.set(namespace, [...(namespaceOwners.get(namespace) ?? []), remote.displayName]);
     for (const route of remote.routes) {
       if (extractNamespace(route) !== namespace) {
         conflicts.push({

@@ -9,7 +9,8 @@ import type { RemoteConfig } from './registry';
  * if a version was not declared, the analysis says so.
  */
 
-export type CompatibilityStatus = 'compatible' | 'incompatible' | 'missing' | 'unshared' | 'unknown';
+export type CompatibilityStatus =
+  'compatible' | 'incompatible' | 'missing' | 'unshared' | 'unknown';
 
 export interface DependencyRemoteView {
   remoteId: string;
@@ -64,8 +65,13 @@ export function classifyDependencyVersion(
   }
   if (result) {
     const singletonNote =
-      remoteSingleton && hostSingleton ? 'shared as a singleton' : 'version overlap, but singleton flags differ';
-    return { status: 'compatible', detail: `Compatible with host ${hostVersion} (${singletonNote}).` };
+      remoteSingleton && hostSingleton
+        ? 'shared as a singleton'
+        : 'version overlap, but singleton flags differ';
+    return {
+      status: 'compatible',
+      detail: `Compatible with host ${hostVersion} (${singletonNote}).`,
+    };
   }
   return {
     status: 'incompatible',
@@ -81,7 +87,9 @@ function worstStatus(statuses: CompatibilityStatus[]): CompatibilityStatus {
   return 'compatible';
 }
 
-function recommendationFor(finding: Omit<DependencyFinding, 'status' | 'recommendation' | 'severity'>): {
+function recommendationFor(
+  finding: Omit<DependencyFinding, 'status' | 'recommendation' | 'severity'>,
+): {
   recommendation: string;
   severity: 'info' | 'warning' | 'error';
 } {
@@ -167,6 +175,8 @@ export function findDuplicateRisk(finding: DependencyFinding): boolean {
   return finding.remotes.some(
     (remote) =>
       (remote.status === 'missing' || remote.status === 'incompatible') &&
-      (finding.packageName === 'react' || finding.packageName === 'react-dom' || finding.packageName === 'react-router'),
+      (finding.packageName === 'react' ||
+        finding.packageName === 'react-dom' ||
+        finding.packageName === 'react-router'),
   );
 }

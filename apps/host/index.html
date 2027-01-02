@@ -14,7 +14,12 @@
       try {
         var saved = JSON.parse(localStorage.getItem('mm:settings:v1') || 'null');
         var theme = saved && saved.state && saved.state.theme;
-        var resolved = theme === 'light' || theme === 'dark' ? theme : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        var resolved =
+          theme === 'light' || theme === 'dark'
+            ? theme
+            : matchMedia('(prefers-color-scheme: light)').matches
+              ? 'light'
+              : 'dark';
         document.documentElement.dataset.theme = resolved;
       } catch (_) {}
     </script>

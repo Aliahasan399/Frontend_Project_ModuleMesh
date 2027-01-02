@@ -26,7 +26,16 @@ const RemoteRoutePage = lazy(() => import('./pages/RemoteRoutePage'));
 
 function PageFallback() {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '48px 8px', color: 'var(--mm-muted)', fontSize: 13 }}>
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        padding: '48px 8px',
+        color: 'var(--mm-muted)',
+        fontSize: 13,
+      }}
+    >
       <Spinner label="Loading page" /> Loading page…
     </div>
   );

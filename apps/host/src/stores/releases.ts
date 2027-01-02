@@ -12,54 +12,104 @@ const STORAGE_VERSION = 1;
 function seedReleases(): Release[] {
   const releases: Release[] = [
     {
-      id: 'rel-ws-100', remoteId: 'workspace', version: '1.0.0', environment: 'local',
-      status: 'verified', notes: 'Initial Workspace Hub: project overview, kanban board and local persistence.',
-      publishedAt: '2026-11-04T09:30:00.000Z', durationMs: 310000,
+      id: 'rel-ws-100',
+      remoteId: 'workspace',
+      version: '1.0.0',
+      environment: 'local',
+      status: 'verified',
+      notes: 'Initial Workspace Hub: project overview, kanban board and local persistence.',
+      publishedAt: '2026-11-04T09:30:00.000Z',
+      durationMs: 310000,
     },
     {
-      id: 'rel-ws-110', remoteId: 'workspace', version: '1.1.0', environment: 'local',
-      status: 'verified', notes: 'Adds workload view, due-date reminders and task archiving.',
-      publishedAt: '2026-11-21T13:10:00.000Z', durationMs: 342000,
+      id: 'rel-ws-110',
+      remoteId: 'workspace',
+      version: '1.1.0',
+      environment: 'local',
+      status: 'verified',
+      notes: 'Adds workload view, due-date reminders and task archiving.',
+      publishedAt: '2026-11-21T13:10:00.000Z',
+      durationMs: 342000,
     },
     {
-      id: 'rel-ws-120', remoteId: 'workspace', version: '1.2.0', environment: 'staging',
-      status: 'verified', notes: 'Board filters and task search. Shared react-router singleton declared.',
-      publishedAt: '2026-12-03T10:45:00.000Z', durationMs: 336000,
+      id: 'rel-ws-120',
+      remoteId: 'workspace',
+      version: '1.2.0',
+      environment: 'staging',
+      status: 'verified',
+      notes: 'Board filters and task search. Shared react-router singleton declared.',
+      publishedAt: '2026-12-03T10:45:00.000Z',
+      durationMs: 336000,
     },
     {
-      id: 'rel-ws-130', remoteId: 'workspace', version: '1.3.0', environment: 'local',
-      status: 'verified', notes: 'Activity timeline, project health indicators and stat cards.',
-      publishedAt: '2026-12-15T15:20:00.000Z', durationMs: 351000,
+      id: 'rel-ws-130',
+      remoteId: 'workspace',
+      version: '1.3.0',
+      environment: 'local',
+      status: 'verified',
+      notes: 'Activity timeline, project health indicators and stat cards.',
+      publishedAt: '2026-12-15T15:20:00.000Z',
+      durationMs: 351000,
     },
     {
-      id: 'rel-ws-140', remoteId: 'workspace', version: '1.4.0', environment: 'local',
-      status: 'verified', notes: 'Publishes task.created / task.updated events to the host bus.',
-      publishedAt: '2026-12-29T14:20:00.000Z', durationMs: 348000,
+      id: 'rel-ws-140',
+      remoteId: 'workspace',
+      version: '1.4.0',
+      environment: 'local',
+      status: 'verified',
+      notes: 'Publishes task.created / task.updated events to the host bus.',
+      publishedAt: '2026-12-29T14:20:00.000Z',
+      durationMs: 348000,
     },
     {
-      id: 'rel-inc-100', remoteId: 'incidents', version: '1.0.0', environment: 'local',
-      status: 'verified', notes: 'Initial Incident Desk with severity triage and timeline notes.',
-      publishedAt: '2026-11-08T11:00:00.000Z', durationMs: 298000,
+      id: 'rel-inc-100',
+      remoteId: 'incidents',
+      version: '1.0.0',
+      environment: 'local',
+      status: 'verified',
+      notes: 'Initial Incident Desk with severity triage and timeline notes.',
+      publishedAt: '2026-11-08T11:00:00.000Z',
+      durationMs: 298000,
     },
     {
-      id: 'rel-inc-110', remoteId: 'incidents', version: '1.1.0', environment: 'staging',
-      status: 'verified', notes: 'Runbook references and resolution workflow.',
-      publishedAt: '2026-12-01T09:15:00.000Z', durationMs: 305000,
+      id: 'rel-inc-110',
+      remoteId: 'incidents',
+      version: '1.1.0',
+      environment: 'staging',
+      status: 'verified',
+      notes: 'Runbook references and resolution workflow.',
+      publishedAt: '2026-12-01T09:15:00.000Z',
+      durationMs: 305000,
     },
     {
-      id: 'rel-inc-120', remoteId: 'incidents', version: '1.2.0', environment: 'local',
-      status: 'verified', notes: 'Publishes incident lifecycle events; adds scenario presets.',
-      publishedAt: '2026-12-29T15:05:00.000Z', durationMs: 312000,
+      id: 'rel-inc-120',
+      remoteId: 'incidents',
+      version: '1.2.0',
+      environment: 'local',
+      status: 'verified',
+      notes: 'Publishes incident lifecycle events; adds scenario presets.',
+      publishedAt: '2026-12-29T15:05:00.000Z',
+      durationMs: 312000,
     },
     {
-      id: 'rel-ins-100', remoteId: 'insights', version: '1.0.0', environment: 'local',
-      status: 'verified', notes: 'Initial Engineering Insights: release activity and build trends.',
-      publishedAt: '2026-11-12T08:40:00.000Z', durationMs: 287000,
+      id: 'rel-ins-100',
+      remoteId: 'insights',
+      version: '1.0.0',
+      environment: 'local',
+      status: 'verified',
+      notes: 'Initial Engineering Insights: release activity and build trends.',
+      publishedAt: '2026-11-12T08:40:00.000Z',
+      durationMs: 287000,
     },
     {
-      id: 'rel-ins-110', remoteId: 'insights', version: '1.1.0', environment: 'local',
-      status: 'verified', notes: 'Environment comparison, date filters and CSV export.',
-      publishedAt: '2026-12-29T16:10:00.000Z', durationMs: 301000,
+      id: 'rel-ins-110',
+      remoteId: 'insights',
+      version: '1.1.0',
+      environment: 'local',
+      status: 'verified',
+      notes: 'Environment comparison, date filters and CSV export.',
+      publishedAt: '2026-12-29T16:10:00.000Z',
+      durationMs: 301000,
     },
   ];
   return releases;
@@ -79,9 +129,7 @@ function previousVersion(version: string): string | null {
   return `${major}.${minor - 1}.0`;
 }
 
-export type RollbackResult =
-  | { ok: true; toVersion: string }
-  | { ok: false; error: string };
+export type RollbackResult = { ok: true; toVersion: string } | { ok: false; error: string };
 
 interface ReleaseStore {
   releases: Release[];
@@ -89,7 +137,12 @@ interface ReleaseStore {
   selected: Record<string, string>;
   selectVersion: (remoteId: string, version: string, environment: Environment) => void;
   rollback: (remoteId: string, environment: Environment) => RollbackResult;
-  addCandidate: (remoteId: string, version: string, environment: Environment, notes: string) => void;
+  addCandidate: (
+    remoteId: string,
+    version: string,
+    environment: Environment,
+    notes: string,
+  ) => void;
   reset: () => void;
 }
 
@@ -123,7 +176,10 @@ export const useReleaseStore = create<ReleaseStore>((set, get) => ({
         : release,
     );
     const alreadyRecorded = nextReleases.some(
-      (release) => release.remoteId === remoteId && release.version === target && release.environment === environment,
+      (release) =>
+        release.remoteId === remoteId &&
+        release.version === target &&
+        release.environment === environment,
     );
     if (!alreadyRecorded) {
       nextReleases.push({

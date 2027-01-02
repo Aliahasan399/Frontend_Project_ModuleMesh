@@ -56,12 +56,7 @@ export function readStored<T>(options: StorageOptions<T>): T {
   if (!raw) return options.fallback();
   try {
     const parsed: unknown = JSON.parse(raw);
-    if (
-      parsed &&
-      typeof parsed === 'object' &&
-      'version' in parsed &&
-      'data' in parsed
-    ) {
+    if (parsed && typeof parsed === 'object' && 'version' in parsed && 'data' in parsed) {
       const envelope = parsed as StorageEnvelope<unknown>;
       if (envelope.version === options.version && options.validate(envelope.data)) {
         return envelope.data;
@@ -81,7 +76,10 @@ export function readStored<T>(options: StorageOptions<T>): T {
 }
 
 export function writeStored<T>(area: string, version: number, data: T): boolean {
-  return safeSet(storageKey(area, version), JSON.stringify({ version, data } satisfies StorageEnvelope<T>));
+  return safeSet(
+    storageKey(area, version),
+    JSON.stringify({ version, data } satisfies StorageEnvelope<T>),
+  );
 }
 
 export function removeStored(area: string, version: number): void {

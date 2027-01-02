@@ -30,18 +30,18 @@ The documentation says Vite 5–8 are supported. `type: 'module'` must be explic
 
 ## Risk register and mitigations
 
-| Risk | Mitigation |
-| --- | --- |
-| Production-only asset path failure | Serve built artifacts, test production host and remotes together |
-| Duplicate React/router instances | Singleton shared dependencies; verify a single live context and count |
-| Out-of-order or duplicate requests | Deduplicate in-flight requests, use request IDs and ignore stale completions |
-| Re-registering cached modules | Explicit force on deliberate reload, clear status and invalidate only the target |
-| One remote crashes the shell | Error boundary around each remote outlet and module view |
-| Unclean remote CSS | CSS Modules and root namespaces; global styles limited to tokens |
-| Invalid imported registry | Zod schema and bounded size; no executable content in imported JSON |
-| Detached module still writes to a store | Unmount removes subscriptions and timers; stores are not destroyed |
-| Synthetic dashboards mistaken for telemetry | Persistent visible labels and separate source documentation |
-| CI browser availability | Use installed browser where possible, install Chromium explicitly in CI |
+| Risk                                        | Mitigation                                                                       |
+| ------------------------------------------- | -------------------------------------------------------------------------------- |
+| Production-only asset path failure          | Serve built artifacts, test production host and remotes together                 |
+| Duplicate React/router instances            | Singleton shared dependencies; verify a single live context and count            |
+| Out-of-order or duplicate requests          | Deduplicate in-flight requests, use request IDs and ignore stale completions     |
+| Re-registering cached modules               | Explicit force on deliberate reload, clear status and invalidate only the target |
+| One remote crashes the shell                | Error boundary around each remote outlet and module view                         |
+| Unclean remote CSS                          | CSS Modules and root namespaces; global styles limited to tokens                 |
+| Invalid imported registry                   | Zod schema and bounded size; no executable content in imported JSON              |
+| Detached module still writes to a store     | Unmount removes subscriptions and timers; stores are not destroyed               |
+| Synthetic dashboards mistaken for telemetry | Persistent visible labels and separate source documentation                      |
+| CI browser availability                     | Use installed browser where possible, install Chromium explicitly in CI          |
 
 ## Acceptance criteria
 

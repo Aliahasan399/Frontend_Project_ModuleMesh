@@ -71,13 +71,19 @@ export default function RegistryPage() {
   const [importText, setImportText] = useState<string | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const [testingId, setTestingId] = useState<string | null>(null);
-  const [validationResults, setValidationResults] = useState<Record<string, { ok: boolean; message: string }>>({});
+  const [validationResults, setValidationResults] = useState<
+    Record<string, { ok: boolean; message: string }>
+  >({});
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleSave = (remote: RemoteConfig): { ok: boolean; errors?: Record<string, string> } => {
     const result = isNew ? addRemote(remote) : updateRemote(editing?.id ?? remote.id, remote);
     if (result.ok) {
-      toast('success', isNew ? 'Remote registered' : 'Remote updated', `${remote.displayName} (${remote.name})`);
+      toast(
+        'success',
+        isNew ? 'Remote registered' : 'Remote updated',
+        `${remote.displayName} (${remote.name})`,
+      );
       // A changed entry URL must be re-registered with the federation runtime on next load.
       if (!isNew && editing && editing.entry !== remote.entry) {
         void federationManager.resetRemote(remote.id);
@@ -96,21 +102,43 @@ export default function RegistryPage() {
       // which unmounts the remote outlet on its next render.
       void federationManager.registerRemote({ ...remote, enabled: false });
     }
-    toast('info', next ? 'Remote enabled' : 'Remote disabled', `${remote.displayName} — loads will ${next ? 'be allowed' : 'fail with DISABLED'}`);
+    toast(
+      'info',
+      next ? 'Remote enabled' : 'Remote disabled',
+      `${remote.displayName} — loads will ${next ? 'be allowed' : 'fail with DISABLED'}`,
+    );
   };
 
   const handleValidate = async (remote: RemoteConfig): Promise<void> => {
     const parsed = remoteConfigSchema.safeParse(remote);
     const validation = validateRemoteForForm(remote);
     if (!parsed.success || !validation.ok) {
-      setValidationResults((current) => ({ ...current, [remote.id]: { ok: false, message: 'Schema validation failed. Open edit to see field errors.' } }));
+      setValidationResults((current) => ({
+        ...current,
+        [remote.id]: {
+          ok: false,
+          message: 'Schema validation failed. Open edit to see field errors.',
+        },
+      }));
       return;
     }
     try {
       await federationManager.validateRemote(remote);
-      setValidationResults((current) => ({ ...current, [remote.id]: { ok: true, message: 'Configuration is valid and the entry is a permitted http(s) URL.' } }));
+      setValidationResults((current) => ({
+        ...current,
+        [remote.id]: {
+          ok: true,
+          message: 'Configuration is valid and the entry is a permitted http(s) URL.',
+        },
+      }));
     } catch (error) {
-      setValidationResults((current) => ({ ...current, [remote.id]: { ok: false, message: error instanceof Error ? error.message : 'Validation failed.' } }));
+      setValidationResults((current) => ({
+        ...current,
+        [remote.id]: {
+          ok: false,
+          message: error instanceof Error ? error.message : 'Validation failed.',
+        },
+      }));
     }
   };
 
@@ -129,12 +157,18 @@ export default function RegistryPage() {
         const isManifest = typeof body === 'object' && body !== null && 'exposes' in body;
         setValidationResults((current) => ({
           ...current,
-          [remote.id]: { ok: isManifest, message: `Entry reachable (HTTP ${response.status}). Responded with ${isManifest ? 'a Module Federation manifest' : 'JSON that is not a manifest'}.` },
+          [remote.id]: {
+            ok: isManifest,
+            message: `Entry reachable (HTTP ${response.status}). Responded with ${isManifest ? 'a Module Federation manifest' : 'JSON that is not a manifest'}.`,
+          },
         }));
       } else {
         setValidationResults((current) => ({
           ...current,
-          [remote.id]: { ok: response.ok, message: `Entry reachable (HTTP ${response.status}, ${contentType || 'unknown content type'}). Use the Runtime Playground to confirm the module actually loads.` },
+          [remote.id]: {
+            ok: response.ok,
+            message: `Entry reachable (HTTP ${response.status}, ${contentType || 'unknown content type'}). Use the Runtime Playground to confirm the module actually loads.`,
+          },
         }));
       }
     } catch (error) {
@@ -158,7 +192,11 @@ export default function RegistryPage() {
     anchor.download = 'modulemesh-registry.json';
     anchor.click();
     URL.revokeObjectURL(url);
-    toast('success', 'Registry exported', `${remotes.length} remote${remotes.length === 1 ? '' : 's'} written to modulemesh-registry.json`);
+    toast(
+      'success',
+      'Registry exported',
+      `${remotes.length} remote${remotes.length === 1 ? '' : 's'} written to modulemesh-registry.json`,
+    );
   };
 
   const handleFile = async (file: File): Promise<void> => {
@@ -176,7 +214,11 @@ export default function RegistryPage() {
     }
     replaceAll(result.remotes);
     setImportText(null);
-    toast('success', 'Registry imported', `${result.count} remote${result.count === 1 ? '' : 's'} loaded. Imported remotes require trust acknowledgement before they can load.`);
+    toast(
+      'success',
+      'Registry imported',
+      `${result.count} remote${result.count === 1 ? '' : 's'} loaded. Imported remotes require trust acknowledgement before they can load.`,
+    );
   };
 
   const grouped = useMemo(() => {
@@ -197,7 +239,11 @@ export default function RegistryPage() {
         description="The host's source of truth for remote applications. Register, validate, enable, export and import remote metadata. Loading is always explicit."
         actions={
           <>
-            <Button onClick={handleExport} icon={<Download size={14} />} disabled={remotes.length === 0}>
+            <Button
+              onClick={handleExport}
+              icon={<Download size={14} />}
+              disabled={remotes.length === 0}
+            >
               Export JSON
             </Button>
             <Button onClick={() => fileInputRef.current?.click()} icon={<Upload size={14} />}>
@@ -230,21 +276,27 @@ export default function RegistryPage() {
 
       <Alert tone="warn" icon={<ShieldAlert size={16} />} title="Remote code is executable code">
         <p>
-          A Module Federation remote runs its JavaScript inside this page with the same privileges as the host. It is
-          not sandboxed. Only load remotes from origins you control or trust. Imported entries and entries pointing
-          outside the local demo ports start untrusted and must be acknowledged before they can load.
+          A Module Federation remote runs its JavaScript inside this page with the same privileges
+          as the host. It is not sandboxed. Only load remotes from origins you control or trust.
+          Imported entries and entries pointing outside the local demo ports start untrusted and
+          must be acknowledged before they can load.
         </p>
       </Alert>
 
       {grouped.length === 0 ? (
         <Card>
-          <p className={shared.muted}>The registry is empty. Register a remote or reset the demo environment from Settings.</p>
+          <p className={shared.muted}>
+            The registry is empty. Register a remote or reset the demo environment from Settings.
+          </p>
         </Card>
       ) : (
         grouped.map(([environment, list]) => (
           <section key={environment} aria-label={`${environment} remotes`}>
             <h2 className={styles.envHeading}>
-              {environment} <span className={shared.faint}>{list.length} remote{list.length === 1 ? '' : 's'}</span>
+              {environment}{' '}
+              <span className={shared.faint}>
+                {list.length} remote{list.length === 1 ? '' : 's'}
+              </span>
             </h2>
             <div className={styles.cards}>
               {list.map((remote) => {
@@ -288,7 +340,8 @@ export default function RegistryPage() {
                       <div>
                         <dt>Bundle / build</dt>
                         <dd>
-                          {remote.bundleSizeKb} KB · {formatMs(remote.buildDurationMs)} · {formatDateTime(remote.lastBuiltAt)}
+                          {remote.bundleSizeKb} KB · {formatMs(remote.buildDurationMs)} ·{' '}
+                          {formatDateTime(remote.lastBuiltAt)}
                         </dd>
                       </div>
                       <div>
@@ -304,7 +357,10 @@ export default function RegistryPage() {
                     </dl>
 
                     {validation ? (
-                      <p className={validation.ok ? styles.validOk : styles.validFail} role="status">
+                      <p
+                        className={validation.ok ? styles.validOk : styles.validFail}
+                        role="status"
+                      >
                         {validation.message}
                       </p>
                     ) : null}
@@ -313,7 +369,11 @@ export default function RegistryPage() {
                       <Button size="sm" onClick={() => void handleValidate(remote)}>
                         Validate config
                       </Button>
-                      <Button size="sm" onClick={() => void handleTestConnectivity(remote)} disabled={testingId === remote.id}>
+                      <Button
+                        size="sm"
+                        onClick={() => void handleTestConnectivity(remote)}
+                        disabled={testingId === remote.id}
+                      >
                         {testingId === remote.id ? 'Testing…' : 'Test connectivity'}
                       </Button>
                       <Button
@@ -325,7 +385,11 @@ export default function RegistryPage() {
                       >
                         Edit
                       </Button>
-                      <Button size="sm" onClick={() => handleToggle(remote)} aria-pressed={remote.enabled}>
+                      <Button
+                        size="sm"
+                        onClick={() => handleToggle(remote)}
+                        aria-pressed={remote.enabled}
+                      >
                         {remote.enabled ? 'Disable' : 'Enable'}
                       </Button>
                       <Button
@@ -347,14 +411,28 @@ export default function RegistryPage() {
 
       {remotes.length > 0 ? (
         <div>
-          <Button size="sm" variant="ghost" onClick={() => { resetDemo(); toast('info', 'Registry reset', 'The three demo remotes were restored.'); }}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              resetDemo();
+              toast('info', 'Registry reset', 'The three demo remotes were restored.');
+            }}
+          >
             Restore demo registry
           </Button>
         </div>
       ) : null}
 
       {editing ? (
-        <Modal open onClose={() => setEditing(null)} title={isNew ? 'Register remote application' : `Edit ${editing.displayName || editing.id}`} size="lg">
+        <Modal
+          open
+          onClose={() => setEditing(null)}
+          title={
+            isNew ? 'Register remote application' : `Edit ${editing.displayName || editing.id}`
+          }
+          size="lg"
+        >
           <RegistryForm
             initial={editing}
             isNew={isNew}
@@ -371,8 +449,8 @@ export default function RegistryPage() {
         title="Remove remote from registry?"
         message={
           <>
-            Remove <strong>{pendingDelete?.displayName}</strong> from this browser&apos;s registry? This only edits local
-            configuration — the remote application itself is not affected.
+            Remove <strong>{pendingDelete?.displayName}</strong> from this browser&apos;s registry?
+            This only edits local configuration — the remote application itself is not affected.
           </>
         }
         confirmLabel="Remove remote"
@@ -411,8 +489,9 @@ export default function RegistryPage() {
         }
       >
         <p className={shared.muted} style={{ fontSize: 13, marginBottom: 10 }}>
-          Importing <strong>replaces</strong> the current registry with the remotes in the file. Each entry is validated
-          against the schema; imported remotes are marked untrusted until you acknowledge their origin.
+          Importing <strong>replaces</strong> the current registry with the remotes in the file.
+          Each entry is validated against the schema; imported remotes are marked untrusted until
+          you acknowledge their origin.
         </p>
         <pre className={shared.codePanel} style={{ maxHeight: 200, overflow: 'auto' }}>
           {importText?.slice(0, 4000)}

@@ -126,7 +126,9 @@
   font-size: 13px;
   font-weight: 500;
   border-left: 2px solid transparent;
-  transition: background var(--mm-duration-fast) ease, color var(--mm-duration-fast) ease;
+  transition:
+    background var(--mm-duration-fast) ease,
+    color var(--mm-duration-fast) ease;
 }
 
 .navLink:hover {

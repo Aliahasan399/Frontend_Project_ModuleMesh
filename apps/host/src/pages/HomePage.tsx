@@ -83,12 +83,20 @@ export default function HomePage() {
 
   const incidentSummaryEvent = latestSummary('incidents.summary');
   const workspaceSummaryEvent = latestSummary('workspace.summary');
-  const incidentPayload = incidentSummaryEvent?.payload as { open?: number; critical?: number; resolved?: number } | undefined;
-  const workspacePayload = workspaceSummaryEvent?.payload as { active?: number; done?: number; overdue?: number } | undefined;
+  const incidentPayload = incidentSummaryEvent?.payload as
+    { open?: number; critical?: number; resolved?: number } | undefined;
+  const workspacePayload = workspaceSummaryEvent?.payload as
+    { active?: number; done?: number; overdue?: number } | undefined;
 
-  const criticalDependencies = dependencyFindings.filter((finding) => finding.severity === 'error').length;
-  const warningDependencies = dependencyFindings.filter((finding) => finding.severity === 'warning').length;
-  const recentReleases = [...releases].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, 5);
+  const criticalDependencies = dependencyFindings.filter(
+    (finding) => finding.severity === 'error',
+  ).length;
+  const warningDependencies = dependencyFindings.filter(
+    (finding) => finding.severity === 'warning',
+  ).length;
+  const recentReleases = [...releases]
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+    .slice(0, 5);
   const recentEvents = events.slice(0, 6);
 
   // Trigger a real load of every enabled remote that has not been loaded yet, so the
@@ -96,11 +104,18 @@ export default function HomePage() {
   const loadAllEnabled = (): void => {
     for (const remote of enabledRemotes) {
       const status = federationManager.getRemoteStatus(remote.id).status;
-      if (status === 'not-registered' || status === 'registered' || status === 'failed' || status === 'disabled') {
+      if (
+        status === 'not-registered' ||
+        status === 'registered' ||
+        status === 'failed' ||
+        status === 'disabled'
+      ) {
         void federationManager
           .registerRemote(remote)
           .then(() => federationManager.loadRemote(remote.id, remote.exposedModules[0] ?? './App'))
-          .catch((error: unknown) => console.error(`[ModuleMesh] Could not load ${remote.id}`, error));
+          .catch((error: unknown) =>
+            console.error(`[ModuleMesh] Could not load ${remote.id}`, error),
+          );
       }
     }
   };
@@ -152,7 +167,9 @@ export default function HomePage() {
           </span>
           <span className={shared.statValue}>{successRate === null ? '—' : `${successRate}%`}</span>
           <span className={shared.statHint}>
-            {attempted === 0 ? 'No load attempts yet' : `${successful} of ${attempted} attempts succeeded`}
+            {attempted === 0
+              ? 'No load attempts yet'
+              : `${successful} of ${attempted} attempts succeeded`}
           </span>
         </div>
         <div className={shared.stat}>
@@ -180,7 +197,9 @@ export default function HomePage() {
           <span className={shared.statLabel}>
             <CheckCircle2 size={13} aria-hidden="true" /> Workspace tasks
           </span>
-          <span className={shared.statValue}>{workspacePayload ? (workspacePayload.active ?? 0) + (workspacePayload.done ?? 0) : '—'}</span>
+          <span className={shared.statValue}>
+            {workspacePayload ? (workspacePayload.active ?? 0) + (workspacePayload.done ?? 0) : '—'}
+          </span>
           <span className={shared.statHint}>
             {workspaceSummaryEvent
               ? `${workspacePayload?.done ?? 0} done · ${workspacePayload?.overdue ?? 0} overdue`
@@ -200,14 +219,18 @@ export default function HomePage() {
               'Healthy'
             )}
           </span>
-          <span className={shared.statHint}>{dependencyFindings.length} shared packages analysed</span>
+          <span className={shared.statHint}>
+            {dependencyFindings.length} shared packages analysed
+          </span>
         </Link>
         <Link to="/releases" className={shared.stat}>
           <span className={shared.statLabel}>
             <GitBranch size={13} aria-hidden="true" /> Selected releases
           </span>
           <span className={`${shared.statValue} ${shared.statValueSmall}`}>
-            {enabledRemotes.map((remote) => selectedVersions[remote.id] ?? remote.version).join(' · ') || '—'}
+            {enabledRemotes
+              .map((remote) => selectedVersions[remote.id] ?? remote.version)
+              .join(' · ') || '—'}
           </span>
           <span className={shared.statHint}>Local configuration, not a deployment</span>
         </Link>
@@ -240,7 +263,11 @@ export default function HomePage() {
               const status = snapshots[remote.id]?.status ?? 'not-registered';
               return (
                 <li key={remote.id} className={shared.listItem}>
-                  <span className={shared.dot} style={{ background: statusColor(status) }} aria-hidden="true" />
+                  <span
+                    className={shared.dot}
+                    style={{ background: statusColor(status) }}
+                    aria-hidden="true"
+                  />
                   <div className={shared.listMain}>
                     <p className={shared.listTitle}>{remote.displayName}</p>
                     <p className={shared.listMeta}>
@@ -276,14 +303,23 @@ export default function HomePage() {
                 <li key={release.id} className={shared.listItem}>
                   <div className={shared.listMain}>
                     <p className={shared.listTitle}>
-                      {remote?.displayName ?? release.remoteId} <span className={styles.version}>v{release.version}</span>
+                      {remote?.displayName ?? release.remoteId}{' '}
+                      <span className={styles.version}>v{release.version}</span>
                     </p>
                     <p className={shared.listMeta}>
                       <span>{release.environment}</span>
                       <span>{formatDateTime(release.publishedAt)}</span>
                     </p>
                   </div>
-                  <Badge tone={release.status === 'verified' ? 'accent' : release.status === 'rolled-back' ? 'warn' : 'info'}>
+                  <Badge
+                    tone={
+                      release.status === 'verified'
+                        ? 'accent'
+                        : release.status === 'rolled-back'
+                          ? 'warn'
+                          : 'info'
+                    }
+                  >
                     {release.status}
                   </Badge>
                 </li>
@@ -309,7 +345,11 @@ export default function HomePage() {
             <ul className={shared.list}>
               {recentEvents.map((event) => (
                 <li key={event.id} className={shared.listItem}>
-                  <span className={shared.dot} style={{ background: sourceColor(event.source) }} aria-hidden="true" />
+                  <span
+                    className={shared.dot}
+                    style={{ background: sourceColor(event.source) }}
+                    aria-hidden="true"
+                  />
                   <div className={shared.listMain}>
                     <p className={shared.listTitle}>
                       <span className={styles.eventType}>{event.type}</span>
@@ -361,5 +401,3 @@ function sourceColor(source: string): string {
       return 'var(--mm-faint)';
   }
 }
-
-

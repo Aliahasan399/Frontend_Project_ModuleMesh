@@ -18,9 +18,21 @@ const HOST_PORT = Number(process.env.PREVIEW_HOST_PORT ?? 5000);
 
 const apps = [
   { id: 'host', dir: 'apps/host/dist', port: HOST_PORT },
-  { id: 'remote-workspace', dir: 'apps/remote-workspace/dist', port: Number(process.env.PREVIEW_WORKSPACE_PORT ?? 5001) },
-  { id: 'remote-incidents', dir: 'apps/remote-incidents/dist', port: Number(process.env.PREVIEW_INCIDENTS_PORT ?? 5002) },
-  { id: 'remote-insights', dir: 'apps/remote-insights/dist', port: Number(process.env.PREVIEW_INSIGHTS_PORT ?? 5003) },
+  {
+    id: 'remote-workspace',
+    dir: 'apps/remote-workspace/dist',
+    port: Number(process.env.PREVIEW_WORKSPACE_PORT ?? 5001),
+  },
+  {
+    id: 'remote-incidents',
+    dir: 'apps/remote-incidents/dist',
+    port: Number(process.env.PREVIEW_INCIDENTS_PORT ?? 5002),
+  },
+  {
+    id: 'remote-insights',
+    dir: 'apps/remote-insights/dist',
+    port: Number(process.env.PREVIEW_INSIGHTS_PORT ?? 5003),
+  },
 ];
 
 const MIME = {
@@ -41,7 +53,9 @@ const MIME = {
 function startApp(app) {
   const dist = join(root, app.dir);
   if (!existsSync(dist)) {
-    console.error(`[preview] Missing build output for ${app.id}: ${app.dir}. Run "pnpm build" first.`);
+    console.error(
+      `[preview] Missing build output for ${app.id}: ${app.dir}. Run "pnpm build" first.`,
+    );
     process.exitCode = 1;
     return;
   }

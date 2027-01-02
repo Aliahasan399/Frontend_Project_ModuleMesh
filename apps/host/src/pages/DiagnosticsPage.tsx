@@ -37,7 +37,11 @@ interface AssistantStep {
   evidence: string;
 }
 
-const SEVERITY_TONE: Record<Severity, 'danger' | 'warn' | 'info'> = { error: 'danger', warning: 'warn', info: 'info' };
+const SEVERITY_TONE: Record<Severity, 'danger' | 'warn' | 'info'> = {
+  error: 'danger',
+  warning: 'warn',
+  info: 'info',
+};
 
 /**
  * Rules-based diagnostics. Every finding is derived from live host state: the registry,
@@ -53,7 +57,8 @@ export function buildDiagnostics(input: {
   routeConflicts: RouteConflict[];
 }): Diagnostic[] {
   const diagnostics: Diagnostic[] = [];
-  const { remotes, snapshots, measurements, failedEvents, dependencyFindings, routeConflicts } = input;
+  const { remotes, snapshots, measurements, failedEvents, dependencyFindings, routeConflicts } =
+    input;
 
   for (const remote of remotes) {
     const snapshot = snapshots[remote.id];
@@ -65,7 +70,8 @@ export function buildDiagnostics(input: {
         severity: simulated ? 'warning' : 'error',
         category: 'runtime',
         title: `${remote.displayName}: ${snapshot.error.message}`,
-        detail: `${snapshot.error.details ?? ''} ${simulated ? 'This is a simulated playground scenario, not a network failure.' : `Error code ${snapshot.error.code}.`}`.trim(),
+        detail:
+          `${snapshot.error.details ?? ''} ${simulated ? 'This is a simulated playground scenario, not a network failure.' : `Error code ${snapshot.error.code}.`}`.trim(),
         remediation: remediationForError(snapshot.error.code, remote.displayName),
         remoteId: remote.id,
       });
@@ -76,19 +82,25 @@ export function buildDiagnostics(input: {
         severity: 'info',
         category: 'registry',
         title: `${remote.displayName} is disabled`,
-        detail: 'Disabled remotes are never registered with the federation runtime, so their routes show a disabled panel.',
+        detail:
+          'Disabled remotes are never registered with the federation runtime, so their routes show a disabled panel.',
         remediation: 'Enable the remote in the Application Registry if it should be loadable.',
         remoteId: remote.id,
       });
     }
-    if (!remote.entry.startsWith('http://localhost:') && !remote.entry.startsWith('http://127.0.0.1:') && !remote.trusted) {
+    if (
+      !remote.entry.startsWith('http://localhost:') &&
+      !remote.entry.startsWith('http://127.0.0.1:') &&
+      !remote.trusted
+    ) {
       diagnostics.push({
         id: `registry-trust-${remote.id}`,
         severity: 'warning',
         category: 'registry',
         title: `${remote.displayName} uses an untrusted origin`,
         detail: `Entry ${remote.entry} is outside the local demo ports and has not been acknowledged as trusted. Loads are refused with UNTRUSTED_ORIGIN.`,
-        remediation: 'Review the origin and acknowledge it in the registry, or point the entry back at a local build.',
+        remediation:
+          'Review the origin and acknowledge it in the registry, or point the entry back at a local build.',
         remoteId: remote.id,
       });
     }
@@ -107,7 +119,9 @@ export function buildDiagnostics(input: {
 
   for (const finding of dependencyFindings) {
     if (finding.severity === 'info') continue;
-    const affected = finding.remotes.filter((item) => item.status === 'incompatible' || item.status === 'missing');
+    const affected = finding.remotes.filter(
+      (item) => item.status === 'incompatible' || item.status === 'missing',
+    );
     diagnostics.push({
       id: `dep-${finding.packageName}-${finding.status}`,
       severity: finding.severity === 'error' ? 'error' : 'warning',
@@ -126,7 +140,8 @@ export function buildDiagnostics(input: {
       category: 'routing',
       title: `Route conflict on ${conflict.path}`,
       detail: conflict.message,
-      remediation: 'Open the Route Sandbox, move the newer remote into its own namespace, and save the registry entry.',
+      remediation:
+        'Open the Route Sandbox, move the newer remote into its own namespace, and save the registry entry.',
     });
   }
 
@@ -136,8 +151,10 @@ export function buildDiagnostics(input: {
       severity: 'warning',
       category: 'events',
       title: `${failedEvents} event contract failure${failedEvents === 1 ? '' : 's'} observed`,
-      detail: 'A payload did not match its Zod contract and was rejected before any subscriber received it. See the Event Bus inspector for details.',
-      remediation: 'Open the Event Bus, review the rejected payload, and publish a payload with the expected shape.',
+      detail:
+        'A payload did not match its Zod contract and was rejected before any subscriber received it. See the Event Bus inspector for details.',
+      remediation:
+        'Open the Event Bus, review the rejected payload, and publish a payload with the expected shape.',
     });
   }
 
@@ -151,7 +168,8 @@ export function buildDiagnostics(input: {
         category: 'performance',
         title: `Average remote load time is ${Math.round(avg)} ms`,
         detail: `Measured across ${loaded.length} successful loads in this browser.`,
-        remediation: 'Check whether the remote preview server is under load or whether the bundle grew. Compare with the measurements in the Runtime Playground.',
+        remediation:
+          'Check whether the remote preview server is under load or whether the bundle grew. Compare with the measurements in the Runtime Playground.',
       });
     }
     const slowest = [...loaded].sort((a, b) => b.durationMs - a.durationMs)[0];
@@ -206,11 +224,22 @@ export default function DiagnosticsPage() {
   const [query, setQuery] = useState('');
   const targetedRemote = params.get('remote');
 
-  const dependencyFindings = useMemo(() => analyzeDependencies(remotes, HOST_SHARED_DEPENDENCIES), [remotes]);
+  const dependencyFindings = useMemo(
+    () => analyzeDependencies(remotes, HOST_SHARED_DEPENDENCIES),
+    [remotes],
+  );
   const routeConflicts = useMemo(() => detectRouteConflicts(remotes), [remotes]);
 
   const diagnostics = useMemo(
-    () => buildDiagnostics({ remotes, snapshots, measurements, failedEvents: failures.length, dependencyFindings, routeConflicts }),
+    () =>
+      buildDiagnostics({
+        remotes,
+        snapshots,
+        measurements,
+        failedEvents: failures.length,
+        dependencyFindings,
+        routeConflicts,
+      }),
     [remotes, snapshots, measurements, failures.length, dependencyFindings, routeConflicts],
   );
 
@@ -220,11 +249,20 @@ export default function DiagnosticsPage() {
         .filter((item) => severity === 'all' || item.severity === severity)
         .filter((item) => category === 'all' || item.category === category)
         .filter((item) => !targetedRemote || item.remoteId === targetedRemote)
-        .filter((item) => !query || `${item.title} ${item.detail} ${item.remediation}`.toLowerCase().includes(query.toLowerCase())),
+        .filter(
+          (item) =>
+            !query ||
+            `${item.title} ${item.detail} ${item.remediation}`
+              .toLowerCase()
+              .includes(query.toLowerCase()),
+        ),
     [diagnostics, severity, category, query, targetedRemote],
   );
 
-  const assistant = useMemo(() => buildAssistant(diagnostics, measurementSummary(measurements), snapshots), [diagnostics, measurements, snapshots]);
+  const assistant = useMemo(
+    () => buildAssistant(diagnostics, measurementSummary(measurements), snapshots),
+    [diagnostics, measurements, snapshots],
+  );
 
   const exportReport = (): void => {
     const report = {
@@ -232,7 +270,17 @@ export default function DiagnosticsPage() {
       environment: 'browser · frontend only',
       diagnostics: visible,
       measurements: measurements.slice(0, 50),
-      snapshots: Object.fromEntries(Object.entries(snapshots).map(([id, snapshot]) => [id, { status: snapshot.status, error: snapshot.error?.code, durationMs: snapshot.durationMs, simulated: snapshot.simulated }])),
+      snapshots: Object.fromEntries(
+        Object.entries(snapshots).map(([id, snapshot]) => [
+          id,
+          {
+            status: snapshot.status,
+            error: snapshot.error?.code,
+            durationMs: snapshot.durationMs,
+            simulated: snapshot.simulated,
+          },
+        ]),
+      ),
     };
     const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -241,41 +289,156 @@ export default function DiagnosticsPage() {
     anchor.download = 'modulemesh-diagnostics-report.json';
     anchor.click();
     URL.revokeObjectURL(url);
-    toast('success', 'Diagnostic report exported', `${visible.length} findings written to modulemesh-diagnostics-report.json`);
+    toast(
+      'success',
+      'Diagnostic report exported',
+      `${visible.length} findings written to modulemesh-diagnostics-report.json`,
+    );
   };
 
   return (
     <div className={shared.stack}>
-      <PageHeader eyebrow="Operations" title="Diagnostics Center" description="Runtime failures, shared dependency warnings, route conflicts and performance signals, each with a recommended remediation. Conditions are evaluated by deterministic rules." actions={<Button variant="primary" icon={<Download size={14} />} onClick={exportReport}>Export report</Button>} />
+      <PageHeader
+        eyebrow="Operations"
+        title="Diagnostics Center"
+        description="Runtime failures, shared dependency warnings, route conflicts and performance signals, each with a recommended remediation. Conditions are evaluated by deterministic rules."
+        actions={
+          <Button variant="primary" icon={<Download size={14} />} onClick={exportReport}>
+            Export report
+          </Button>
+        }
+      />
 
       <section className={shared.statGrid} aria-label="Diagnostic summary">
-        <div className={shared.stat}><span className={shared.statLabel}>Errors</span><span className={shared.statValue} style={{ color: diagnostics.some((item) => item.severity === 'error') ? 'var(--mm-danger)' : undefined }}>{diagnostics.filter((item) => item.severity === 'error').length}</span><span className={shared.statHint}>Need action</span></div>
-        <div className={shared.stat}><span className={shared.statLabel}>Warnings</span><span className={shared.statValue}>{diagnostics.filter((item) => item.severity === 'warning').length}</span><span className={shared.statHint}>Review recommended</span></div>
-        <div className={shared.stat}><span className={shared.statLabel}>Informational</span><span className={shared.statValue}>{diagnostics.filter((item) => item.severity === 'info').length}</span><span className={shared.statHint}>Context for the operator</span></div>
-        <div className={shared.stat}><span className={shared.statLabel}>Load attempts measured</span><span className={shared.statValue}>{measurements.length}</span><span className={shared.statHint}>{measurements.filter((item) => item.outcome === 'failed').length} failed · {measurements.filter((item) => item.simulated).length} simulated</span></div>
+        <div className={shared.stat}>
+          <span className={shared.statLabel}>Errors</span>
+          <span
+            className={shared.statValue}
+            style={{
+              color: diagnostics.some((item) => item.severity === 'error')
+                ? 'var(--mm-danger)'
+                : undefined,
+            }}
+          >
+            {diagnostics.filter((item) => item.severity === 'error').length}
+          </span>
+          <span className={shared.statHint}>Need action</span>
+        </div>
+        <div className={shared.stat}>
+          <span className={shared.statLabel}>Warnings</span>
+          <span className={shared.statValue}>
+            {diagnostics.filter((item) => item.severity === 'warning').length}
+          </span>
+          <span className={shared.statHint}>Review recommended</span>
+        </div>
+        <div className={shared.stat}>
+          <span className={shared.statLabel}>Informational</span>
+          <span className={shared.statValue}>
+            {diagnostics.filter((item) => item.severity === 'info').length}
+          </span>
+          <span className={shared.statHint}>Context for the operator</span>
+        </div>
+        <div className={shared.stat}>
+          <span className={shared.statLabel}>Load attempts measured</span>
+          <span className={shared.statValue}>{measurements.length}</span>
+          <span className={shared.statHint}>
+            {measurements.filter((item) => item.outcome === 'failed').length} failed ·{' '}
+            {measurements.filter((item) => item.simulated).length} simulated
+          </span>
+        </div>
       </section>
 
-      {targetedRemote ? <Alert tone="info" title={`Filtered to ${targetedRemote}`}><p>Showing diagnostics related to {targetedRemote}. Clear the query string (?remote=) to see everything.</p></Alert> : null}
+      {targetedRemote ? (
+        <Alert tone="info" title={`Filtered to ${targetedRemote}`}>
+          <p>
+            Showing diagnostics related to {targetedRemote}. Clear the query string (?remote=) to
+            see everything.
+          </p>
+        </Alert>
+      ) : null}
 
-      <Card title="Troubleshooting assistant" subtitle="Rules-based: these conclusions are computed from the diagnostics above, not generated by an external model.">
-        <ul className={styles.assistant}>{assistant.map((step) => <li key={step.question} className={styles.assistantItem}><p className={styles.question}>{step.question}</p><p className={styles.answer}>{step.answer}</p><p className={styles.evidence}>{step.evidence}</p></li>)}</ul>
+      <Card
+        title="Troubleshooting assistant"
+        subtitle="Rules-based: these conclusions are computed from the diagnostics above, not generated by an external model."
+      >
+        <ul className={styles.assistant}>
+          {assistant.map((step) => (
+            <li key={step.question} className={styles.assistantItem}>
+              <p className={styles.question}>{step.question}</p>
+              <p className={styles.answer}>{step.answer}</p>
+              <p className={styles.evidence}>{step.evidence}</p>
+            </li>
+          ))}
+        </ul>
       </Card>
 
       <div className={shared.toolbar}>
-        <div className={shared.searchBox}><Search size={14} aria-hidden="true" /><Input className={shared.searchInput} placeholder="Search diagnostics…" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Search diagnostics" /></div>
-        <Select value={severity} onChange={(event) => setSeverity(event.target.value as Severity | 'all')} aria-label="Severity filter"><option value="all">All severities</option><option value="error">Errors</option><option value="warning">Warnings</option><option value="info">Info</option></Select>
-        <Select value={category} onChange={(event) => setCategory(event.target.value as typeof category)} aria-label="Category filter"><option value="all">All categories</option><option value="runtime">Runtime</option><option value="dependency">Dependency</option><option value="registry">Registry</option><option value="routing">Routing</option><option value="events">Events</option><option value="performance">Performance</option></Select>
+        <div className={shared.searchBox}>
+          <Search size={14} aria-hidden="true" />
+          <Input
+            className={shared.searchInput}
+            placeholder="Search diagnostics…"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            aria-label="Search diagnostics"
+          />
+        </div>
+        <Select
+          value={severity}
+          onChange={(event) => setSeverity(event.target.value as Severity | 'all')}
+          aria-label="Severity filter"
+        >
+          <option value="all">All severities</option>
+          <option value="error">Errors</option>
+          <option value="warning">Warnings</option>
+          <option value="info">Info</option>
+        </Select>
+        <Select
+          value={category}
+          onChange={(event) => setCategory(event.target.value as typeof category)}
+          aria-label="Category filter"
+        >
+          <option value="all">All categories</option>
+          <option value="runtime">Runtime</option>
+          <option value="dependency">Dependency</option>
+          <option value="registry">Registry</option>
+          <option value="routing">Routing</option>
+          <option value="events">Events</option>
+          <option value="performance">Performance</option>
+        </Select>
       </div>
 
-      {visible.length === 0 ? <Card><EmptyState icon={<Activity size={18} />} title="No diagnostics match" description="No errors, warnings or informational findings match the current filters. Try clearing the filters or load a remote with a failure scenario." /></Card> : (
-        <div className={shared.stack}>{visible.map((item) => (
-          <article key={item.id} className={[styles.finding, styles[`finding-${item.severity}`]].join(' ')}>
-            <div className={styles.findingHead}><Badge tone={SEVERITY_TONE[item.severity]}>{item.severity}</Badge><Badge>{item.category}</Badge>{item.remoteId ? <Badge tone="info">{item.remoteId}</Badge> : null}</div>
-            <h2 className={styles.findingTitle}>{item.title}</h2>
-            <p className={styles.findingDetail}>{item.detail}</p>
-            <div className={styles.remediation}><Wrench size={14} aria-hidden="true" /><p><strong>Recommended remediation.</strong> {item.remediation}</p></div>
-          </article>
-        ))}</div>
+      {visible.length === 0 ? (
+        <Card>
+          <EmptyState
+            icon={<Activity size={18} />}
+            title="No diagnostics match"
+            description="No errors, warnings or informational findings match the current filters. Try clearing the filters or load a remote with a failure scenario."
+          />
+        </Card>
+      ) : (
+        <div className={shared.stack}>
+          {visible.map((item) => (
+            <article
+              key={item.id}
+              className={[styles.finding, styles[`finding-${item.severity}`]].join(' ')}
+            >
+              <div className={styles.findingHead}>
+                <Badge tone={SEVERITY_TONE[item.severity]}>{item.severity}</Badge>
+                <Badge>{item.category}</Badge>
+                {item.remoteId ? <Badge tone="info">{item.remoteId}</Badge> : null}
+              </div>
+              <h2 className={styles.findingTitle}>{item.title}</h2>
+              <p className={styles.findingDetail}>{item.detail}</p>
+              <div className={styles.remediation}>
+                <Wrench size={14} aria-hidden="true" />
+                <p>
+                  <strong>Recommended remediation.</strong> {item.remediation}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
       )}
     </div>
   );
@@ -296,22 +459,33 @@ function buildAssistant(
   const steps: AssistantStep[] = [];
   steps.push({
     question: 'What is the current runtime picture?',
-    answer: Object.keys(snapshots).length === 0 ? 'No remote has been registered with the federation runtime yet.' : `The runtime knows ${Object.keys(snapshots).length} remote(s): ${Object.entries(snapshots).map(([id, snapshot]) => `${id} is ${snapshot.status}`).join('; ')}.`,
+    answer:
+      Object.keys(snapshots).length === 0
+        ? 'No remote has been registered with the federation runtime yet.'
+        : `The runtime knows ${Object.keys(snapshots).length} remote(s): ${Object.entries(snapshots)
+            .map(([id, snapshot]) => `${id} is ${snapshot.status}`)
+            .join('; ')}.`,
     evidence: summary,
   });
 
   const errors = diagnostics.filter((item) => item.severity === 'error');
   steps.push({
     question: 'Is anything broken right now?',
-    answer: errors.length === 0 ? 'No error-severity findings. Warnings and informational items may still be worth reviewing.' : `${errors.length} error-severity finding(s): ${errors.map((item) => item.title).join(' | ')}`,
+    answer:
+      errors.length === 0
+        ? 'No error-severity findings. Warnings and informational items may still be worth reviewing.'
+        : `${errors.length} error-severity finding(s): ${errors.map((item) => item.title).join(' | ')}`,
     evidence: `Evaluated ${diagnostics.length} findings from registry, runtime, dependency, routing, event and performance rules.`,
   });
 
-  const simulated = diagnostics.filter((item) => item.title.toLowerCase().includes('simulated') || item.detail.includes('simulated'));
+  const simulated = diagnostics.filter(
+    (item) => item.title.toLowerCase().includes('simulated') || item.detail.includes('simulated'),
+  );
   if (simulated.length > 0) {
     steps.push({
       question: 'Are these real production failures?',
-      answer: 'No. Some findings came from Runtime Playground scenarios. They are labelled simulated and disappear once the scenario is switched back to the real load.',
+      answer:
+        'No. Some findings came from Runtime Playground scenarios. They are labelled simulated and disappear once the scenario is switched back to the real load.',
       evidence: simulated.map((item) => item.title).join(' | '),
     });
   }
