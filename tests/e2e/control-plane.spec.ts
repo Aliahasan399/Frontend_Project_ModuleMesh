@@ -46,12 +46,26 @@ test.describe('host shell and control plane', () => {
     expect(errors, `console errors: ${errors.join(' | ')}`).toEqual([]);
   });
 
-  test('opens the command palette with the keyboard shortcut', async ({ page }) => {
+  test('opens the command palette with both keyboard shortcuts', async ({ page }) => {
     await page.goto('/');
-    await page.keyboard.press('ControlOrMeta+k');
-    await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeVisible();
+    // The global shortcut listener is attached when the shell mounts. Wait for the
+    // shell's primary navigation (rendered in that same commit) before dispatching a
+    // shortcut, so the keypress is never sent before the app can receive it.
+    await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible();
+
+    const palette = page.getByRole('dialog', { name: 'Command palette' });
+
+    // Ctrl+K (Windows/Linux) opens the palette; Escape closes it.
+    await page.keyboard.press('Control+k');
+    await expect(palette).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeHidden();
+    await expect(palette).toBeHidden();
+
+    // Meta+K (the macOS "Cmd+K" equivalent) opens it as well; Escape closes it.
+    await page.keyboard.press('Meta+k');
+    await expect(palette).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(palette).toBeHidden();
   });
 
   test('renders a not-found page for an unknown route', async ({ page }) => {
