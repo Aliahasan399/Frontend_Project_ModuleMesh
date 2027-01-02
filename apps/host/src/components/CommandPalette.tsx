@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Search, CornerDownLeft, SunMoon, PanelLeftClose, RotateCcw } from 'lucide-react';
 import { navigation } from '../config/navigation';
@@ -99,6 +99,23 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     return () => window.clearTimeout(id);
   }, []);
 
+  // Escape closes the palette wherever focus is. It is bound on the window during the
+  // commit phase (before first paint), so it is live the moment the dialog exists.
+  // Handling Escape only on the search input — whose focus is deferred by a timer —
+  // dropped the keypress whenever focus had not landed yet, which is a real race for
+  // fast users and for automated tests alike. The window listener also catches events
+  // bubbling up from the input, so the input no longer handles Escape itself.
+  useLayoutEffect(() => {
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
   const grouped = useMemo(() => {
     const map = new Map<string, PaletteAction[]>();
     for (const action of results) {
@@ -137,10 +154,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               setActiveIndex(0);
             }}
             onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                event.preventDefault();
-                onClose();
-              } else if (event.key === 'ArrowDown') {
+              if (event.key === 'ArrowDown') {
                 event.preventDefault();
                 setActiveIndex((index) => Math.min(index + 1, results.length - 1));
               } else if (event.key === 'ArrowUp') {
