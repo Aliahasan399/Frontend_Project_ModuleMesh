@@ -1,3 +1,9 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+
+# Security override: `@module-federation/dts-plugin` (build-time only) pulls a `ws` version
+# with open high-severity advisories (fixed in 8.23.4). No `@module-federation` release has
+# adopted the patched version yet, so pin it here. See docs/architecture.md section 10.
+overrides:
+  ws: 8.23.4

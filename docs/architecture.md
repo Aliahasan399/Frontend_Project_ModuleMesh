@@ -206,10 +206,13 @@ postMessage protocol and a separate origin — a different architecture, deliber
 
 ## 10. Dependency audit status
 
-`pnpm audit --audit-level high` currently reports transitive `ws` advisories introduced by the
+`pnpm audit --audit-level high` used to report transitive `ws` advisories introduced by the
 `@module-federation` **build-time** toolchain (CLI / dts plugin), not the runtime that ships to the
-browser. They are reported in CI as an informational, non-blocking step and tracked upstream. This is
-stated plainly rather than hidden: a green "0 vulnerabilities" badge would be misleading.
+browser. No upstream `@module-federation` release had adopted the patched `ws` (8.23.4) at the time,
+so the workspace pins `ws` to `8.23.4` through an `overrides` entry in `pnpm-workspace.yaml` — a
+patch-level security fix whose only consumer is the build-time toolchain. The CI audit step remains
+informational (non-blocking). This history is stated plainly rather than hidden: a green
+"0 vulnerabilities" badge would be misleading without the context.
 
 ---
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ComponentType } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState, type ComponentType } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import {
   Activity,
@@ -111,7 +111,13 @@ export function Shell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
-  useEffect(() => {
+  // Bind the global shortcut during the commit phase (before first paint) rather than in a
+  // passive effect. A passive `useEffect` runs after paint, which leaves a window where the
+  // shell is on screen but Ctrl/Cmd+K is not yet bound — enough for an early keypress (a user's,
+  // or an automated test's) to be dropped. `useLayoutEffect` attaches the listener
+  // synchronously with the shell's DOM, so the shortcut is live the instant it is visible.
+  // Binding a single listener is cheap and does not meaningfully delay paint.
+  useLayoutEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
