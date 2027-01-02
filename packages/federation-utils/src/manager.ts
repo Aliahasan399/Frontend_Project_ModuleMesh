@@ -7,6 +7,7 @@ import {
   type RemoteLoadErrorCode,
   type RemoteModulePropsComponent,
   type RemoteSnapshot,
+  type RemoteStatus,
   type RuntimeScenario,
 } from '@modulemesh/contracts';
 import { isAllowedEntry, isTrustedOrigin } from './origin';
@@ -308,10 +309,19 @@ export class ModuleFederationManager implements FederationManager {
     const request: ActiveRequest = { requestId, generation };
     this.activeRequests.set(id, request);
 
-    const fail = (error: RemoteLoadError): void => {
-      if (this.snapshotOf(id).generation !== generation) return;
+    /**
+     * Record a failed load. `status` lets a disabled remote keep the `disabled` status
+     * instead of being flattened into `failed`, and `recordMeasurement` is false for a
+     * disabled remote because refusing to load an intentionally disabled application is
+     * not a failed network attempt worth counting.
+     */
+    const recordFailure = (
+      error: RemoteLoadError,
+      status: RemoteStatus,
+      recordMeasurement: boolean,
+    ): void => {
       this.writeSnapshot(id, {
-        status: 'failed',
+        status,
         error,
         registeredAt: this.snapshotOf(id).registeredAt,
         startedAt: startedAt.toISOString(),
@@ -319,36 +329,48 @@ export class ModuleFederationManager implements FederationManager {
         generation,
         simulated: scenario,
       });
-      this.measurements.unshift({
-        id: requestId,
-        remoteId: id,
-        startedAt: startedAt.toISOString(),
-        durationMs: Date.now() - startedAt.getTime(),
-        outcome: 'failed',
-        simulated: error.simulated,
-        errorCode: error.code,
-      });
-      this.measurements.splice(200);
+      if (recordMeasurement) {
+        this.measurements.unshift({
+          id: requestId,
+          remoteId: id,
+          startedAt: startedAt.toISOString(),
+          durationMs: Date.now() - startedAt.getTime(),
+          outcome: 'failed',
+          simulated: error.simulated,
+          errorCode: error.code,
+        });
+        this.measurements.splice(200);
+      }
     };
 
+    // These three refusals happen synchronously before any await, so they cannot be
+    // superseded by a newer request and are recorded without the generation guard that
+    // protects the asynchronous completion paths below.
     if (!config) {
-      fail(
+      recordFailure(
         describeError(
           'INVALID_CONFIG',
           { displayName: id, id } as RemoteConfig,
           'The remote has not been registered.',
         ),
+        'failed',
+        true,
       );
       return;
     }
     if (!config.enabled || scenario === 'disabled') {
-      fail(describeError('DISABLED', config));
+      recordFailure(describeError('DISABLED', config), 'disabled', false);
       return;
     }
     if (!isTrustedOrigin(config.entry, config.trusted)) {
-      fail(describeError('UNTRUSTED_ORIGIN', config));
+      recordFailure(describeError('UNTRUSTED_ORIGIN', config), 'failed', true);
       return;
     }
+
+    const fail = (error: RemoteLoadError): void => {
+      if (this.snapshotOf(id).generation !== generation) return;
+      recordFailure(error, 'failed', true);
+    };
 
     this.writeSnapshot(id, {
       status: 'loading',
@@ -403,16 +425,22 @@ export class ModuleFederationManager implements FederationManager {
       return;
     }
 
+    // A timeout resolves `{ timedOut: true }` with no error, so it must be checked before
+    // unwrapping the (absent) module value.
+    if (result.timedOut) {
+      fail({ ...describeError('TIMEOUT', config), simulated: false });
+      return;
+    }
+
     if (result.error) {
-      const code = result.timedOut ? 'TIMEOUT' : toErrorCode(result.error).code;
-      fail({
-        ...describeError(
+      const code = toErrorCode(result.error).code;
+      fail(
+        describeError(
           code,
           config,
           result.error instanceof Error ? result.error.message : String(result.error),
         ),
-        ...(result.timedOut ? { simulated: false } : {}),
-      });
+      );
       return;
     }
 
