@@ -19,18 +19,22 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v5
         with:
           run_install: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: pnpm
+          # v5 auto-caches the package manager implied by the `packageManager` field.
+          # pnpm is already installed by pnpm/action-setup in the previous step and the
+          # store cache is handled by `cache: pnpm`, so keep the previous (v4) behaviour.
+          package-manager-cache: false
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -58,18 +62,22 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v5
         with:
           run_install: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: pnpm
+          # v5 auto-caches the package manager implied by the `packageManager` field.
+          # pnpm is already installed by pnpm/action-setup in the previous step and the
+          # store cache is handled by `cache: pnpm`, so keep the previous (v4) behaviour.
+          package-manager-cache: false
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -80,7 +88,7 @@ jobs:
         run: pnpm build
 
       - name: Upload host build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: host-dist
           path: apps/host/dist
@@ -92,18 +100,22 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v5
         with:
           run_install: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: pnpm
+          # v5 auto-caches the package manager implied by the `packageManager` field.
+          # pnpm is already installed by pnpm/action-setup in the previous step and the
+          # store cache is handled by `cache: pnpm`, so keep the previous (v4) behaviour.
+          package-manager-cache: false
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -121,7 +133,7 @@ jobs:
 
       - name: Upload Playwright report on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: playwright-report
           path: |
@@ -133,24 +145,29 @@ jobs:
     name: Dependency audit (informational)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # The Module Federation toolchain pulls transitive `ws` advisories that are tracked
-    # upstream. This step reports them without failing the pipeline; see the README for
-    # the current status.
+    # The transitive `ws` advisories this job used to report (pulled in by the Module
+    # Federation build-time toolchain) are resolved via the pinned `overrides` entry in
+    # pnpm-workspace.yaml; see docs/architecture.md. The step stays informational
+    # (non-blocking) by design.
     continue-on-error: true
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v5
         with:
           run_install: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: pnpm
+          # v5 auto-caches the package manager implied by the `packageManager` field.
+          # pnpm is already installed by pnpm/action-setup in the previous step and the
+          # store cache is handled by `cache: pnpm`, so keep the previous (v4) behaviour.
+          package-manager-cache: false
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
